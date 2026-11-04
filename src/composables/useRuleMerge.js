@@ -1,5 +1,6 @@
 import { ref, computed, watch } from 'vue'
 import { t } from '../common/i18n'
+import { getRegistrableDomain } from './domainUtils.js'
 
 export function useRuleMerge(props, emit) {
   const targetPolicyId = ref('')
@@ -31,56 +32,12 @@ export function useRuleMerge(props, emit) {
 
   const isValid = computed(() => targetPolicyId.value !== '' && mergedRules.value.length > 0)
 
-  const getRegisteredDomain = (hostname) => {
-    if (!hostname || /^\d+\.\d+\.\d+\.\d+$/.test(hostname)) return hostname
-    const h = hostname.startsWith('.') ? hostname.substring(1) : hostname
-    const parts = h.split('.')
-    if (parts.length <= 2) return h
-    const twoPartTlds = new Set([
-      'co.uk',
-      'org.uk',
-      'ac.uk',
-      'gov.uk',
-      'com.au',
-      'net.au',
-      'org.au',
-      'com.cn',
-      'net.cn',
-      'org.cn',
-      'co.jp',
-      'or.jp',
-      'ne.jp',
-      'co.kr',
-      'or.kr',
-      'com.br',
-      'org.br',
-      'co.nz',
-      'org.nz',
-      'com.tw',
-      'org.tw',
-      'com.hk',
-      'org.hk',
-      'com.sg',
-      'org.sg',
-      'co.in',
-      'org.in',
-      'net.in',
-      'com.mx',
-      'org.mx',
-      'co.za',
-      'org.za'
-    ])
-    const lastTwo = parts.slice(-2).join('.')
-    if (twoPartTlds.has(lastTwo) && parts.length >= 3) return parts.slice(-3).join('.')
-    return parts.slice(-2).join('.')
-  }
-
   const optimizeRules = (rules) => {
     let optimized = JSON.parse(JSON.stringify(rules))
     if (props.domainOptimize) {
       optimized = optimized.map((r) => {
         if (r.ruleType === 'wildcard' && r.pattern) {
-          return { ...r, pattern: '.' + getRegisteredDomain(r.pattern) }
+          return { ...r, pattern: '.' + getRegistrableDomain(r.pattern) }
         }
         return r
       })

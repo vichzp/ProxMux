@@ -50,6 +50,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { t } from '../common/i18n'
+import { getRegistrableDomain } from '../composables/domainUtils.js'
 import { loadConfig, saveConfig } from '../common/storage'
 
 // Components
@@ -253,8 +254,7 @@ const failedDomains = computed(() => {
   const domains = [...new Set(errorItems.map((i) => i.domain))]
   const groups = {}
   domains.forEach((d) => {
-    const parts = d.split('.')
-    const root = parts.length > 2 ? parts.slice(-2).join('.') : d
+    const root = getRegistrableDomain(d)
     if (!groups[root]) groups[root] = []
     groups[root].push(d)
   })

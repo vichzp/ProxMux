@@ -1,30 +1,13 @@
 import { ref } from 'vue'
-import { COMPOUND_TLDS } from './tldData.js'
+import { toDomainWildcard } from './domainUtils.js'
 
 /**
  * Returns the registrable-domain wildcard for a hostname.
- *
- * Examples:
- *   www.google.com.hk  →  .google.com.hk
- *   google.com.hk      →  .google.com.hk
- *   maps.google.com    →  .google.com
- *   google.com         →  .google.com
- *   localhost          →  localhost
+ * Chrome 153+ uses the browser's Public Suffix List API; older versions use
+ * the bundled compound-TLD heuristic.
  */
 function toWildcard(domain) {
-  const parts = domain.split('.')
-  if (parts.length < 2) return domain
-
-  // Check if last two segments form a known compound TLD (e.g. "com.hk")
-  const tail2 = parts.slice(-2).join('.')
-  const useThree = COMPOUND_TLDS.has(tail2)
-
-  const take = useThree ? 3 : 2
-  if (parts.length <= take) {
-    // Domain is exactly the registrable root — still wildcard it
-    return '.' + parts.join('.')
-  }
-  return '.' + parts.slice(-take).join('.')
+  return toDomainWildcard(domain)
 }
 
 /**
