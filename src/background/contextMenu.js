@@ -1,5 +1,10 @@
 import { t } from '../common/i18n'
 
+function supportsTabContextMenu() {
+  const match = globalThis.navigator?.userAgent?.match(/(?:Chrome|Chromium)\/(\d+)/)
+  return match ? Number(match[1]) >= 150 : false
+}
+
 /**
  * Update Context Menus based on configuration.
  * @param {object} config
@@ -9,10 +14,13 @@ export async function updateContextMenus(config) {
   await chrome.contextMenus.removeAll()
 
   if (config.ui && config.ui.showContextMenu) {
+    const contexts = ['page', 'link']
+    if (supportsTabContextMenu()) contexts.push('tab')
+
     chrome.contextMenus.create({
       id: 'oasis-quick-add',
       title: t('contextMenuQuickAdd'),
-      contexts: ['page', 'link'],
+      contexts,
       documentUrlPatterns: ['http://*/*', 'https://*/*']
     })
     console.log('Oasis: Context menu enabled.')
@@ -22,16 +30,10 @@ export async function updateContextMenus(config) {
 }
 
 // Handle Context Menu Clicks
-chrome.contextMenus.onClicked.addListener(async (info) => {
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === 'oasis-quick-add') {
-    let targetUrl = ''
-
-    // Prioritize link URL, fallback to page URL
-    if (info.linkUrl) {
-      targetUrl = info.linkUrl
-    } else if (info.pageUrl) {
-      targetUrl = info.pageUrl
-    }
+    // Prefer the link target, then the clicked document, then the tab URL.
+    const targetUrl = info.linkUrl || info.pageUrl || tab?.url || ''
 
     if (targetUrl) {
       try {
