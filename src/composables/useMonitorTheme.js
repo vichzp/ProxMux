@@ -1,7 +1,8 @@
 import { ref } from 'vue'
 
-import lightIconUrl from '../assets/icons/light/ripple-icon-light-64x64-blurred.png'
-import darkIconUrl from '../assets/icons/dark/ripple-icon-dark-64x64-blurred.png'
+// The ProxMux mark carries its own background, so light and dark themes share it
+import lightIconUrl from '../assets/icons/proxmux/proxmux-mark.svg'
+const darkIconUrl = lightIconUrl
 
 export function useMonitorTheme() {
   const isDark = ref(false)
