@@ -23,6 +23,7 @@
   },
   "permissions": [
     "alarms",
+    "idle",
     "contextMenus",
     "downloads",
     "tabs",

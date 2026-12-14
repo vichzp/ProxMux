@@ -3,6 +3,25 @@
  * Routing semantics live in the compiler; this file only formats.
  */
 import { compilePolicy, compileGroup } from './routing/compile.js'
+import { PROBE_PARAM } from './health.js'
+
+/**
+ * PAC lines that force each health-check probe through exactly one proxy, with no fallback.
+ * @param {Array<{proxyId: string, hop: object}>} probes
+ */
+export function formatProbeGuard(probes, indent = '  ') {
+  if (!probes || probes.length === 0) return ''
+  const marker = `?${PROBE_PARAM}=`
+  let block = `${indent}// Health-check probes\n`
+  block += `${indent}if (url.indexOf("${marker}") > 0) {\n`
+  for (const { proxyId, hop } of probes) {
+    block += `${indent}  if (url.indexOf("${marker}${encodeURIComponent(proxyId)}&") > 0) return "${formatChain([hop])}";\n`
+  }
+  // Unknown probe target: fail instead of falling through to normal routing
+  block += `${indent}  return "PROXY 127.0.0.1:9";\n`
+  block += `${indent}}\n\n`
+  return block
+}
 
 /** "PROXY h:p; SOCKS5 h:p; DIRECT" */
 export function formatChain(chain) {
@@ -44,10 +63,11 @@ function formatReturn(action, indent) {
 }
 
 /** Print a compiled policy Table as a PAC script. */
-export function printPolicyPac(table) {
+export function printPolicyPac(table, probes = null) {
   let pac = `// PAC Script generated from ProxMux Policy\n`
   pac += `// Generated on: ${new Date().toISOString()}\n\n`
   pac += `function FindProxyForURL(url, host) {\n`
+  pac += formatProbeGuard(probes)
   for (const section of table.sections) {
     pac += `  // ${section.name}\n`
     for (const { cond, action, inline } of section.entries) {
@@ -80,10 +100,12 @@ export function generatePacScriptFromPolicy(
   tempRules = [],
   rulePriority = ['reject', 'temp', 'normal'],
   proxyGroups = {},
-  isDown = null
+  isDown = null,
+  probes = null
 ) {
   return printPolicyPac(
-    compilePolicy(policy, proxies, rejectConfig, tempRules, rulePriority, proxyGroups, isDown)
+    compilePolicy(policy, proxies, rejectConfig, tempRules, rulePriority, proxyGroups, isDown),
+    probes
   )
 }
 
@@ -91,9 +113,9 @@ export function generatePacScriptFromPolicy(
  * Generates PAC script for a Proxy Group (failover chain).
  * @returns {string} The generated PAC script
  */
-export function generatePacScriptForGroup(group, proxies, rejectConfig = null, isDown = null) {
+export function generatePacScriptForGroup(group, proxies, rejectConfig = null, isDown = null, probes = null) {
   const action = compileGroup(group, proxies, rejectConfig, isDown)
-  let body = ''
+  let body = probes && probes.length ? `\n${formatProbeGuard(probes, ' ')}` : ''
   if (action.kind === 'proto') {
     body += ` if (url.substring(0, 5) === 'http:') return "${formatChain(action.http)}";\n`
     body += ` if (url.substring(0, 6) === 'https:') return "${formatChain(action.https)}";\n`

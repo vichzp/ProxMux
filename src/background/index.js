@@ -3,6 +3,10 @@ import { applyFirefoxProfile, resetFirefoxProxy } from './firefoxProxy'
 import { DEFAULT_CONFIG } from '../common/config'
 import { loadConfig, saveConfig, syncFromCloud } from '../common/storage'
 import { createProxyConfig, collectProxyCredentials } from '../common/proxy_config'
+import { loadHealth, isDownFor, setHealthContext } from './health'
+import { monitoredProxyIds } from '../common/health'
+import { compilePolicy, compileGroup, singleHop, chainForUrl } from '../common/routing/compile'
+import { evaluatePolicy, pacVisibleUrl } from '../common/routing/evaluate'
 
 // Domain-specific modules
 import { updateMonitoringState } from './monitoring'
@@ -171,7 +175,19 @@ async function applyProxySettings(config) {
     }
   }
 
-  const proxyConfig = createProxyConfig(profile, config)
+  // Health-checked groups only matter for profiles that route through groups.
+  await loadHealth()
+  const routesThroughGroups = !!(profile.rules || profile.defaultProfileId || profile.type === 'group')
+  const isDown = isDownFor(config)
+  const probes =
+    !__FIREFOX__ && routesThroughGroups
+      ? [...monitoredProxyIds(config)].map((proxyId) => ({
+          proxyId,
+          hop: singleHop(config.proxies, proxyId)
+        }))
+      : null
+
+  const proxyConfig = createProxyConfig(profile, config, { isDown, probes })
   console.log(`Oasis: Applying profile '${activeId}'`)
 
   try {
@@ -190,11 +206,18 @@ async function applyProxySettings(config) {
     }
 
     if (__FIREFOX__) {
-      applyFirefoxProfile(profile, config, proxyAuthMap)
+      applyFirefoxProfile(profile, config, proxyAuthMap, { isDown })
     } else {
       await chrome.proxy.settings.set({ value: proxyConfig, scope: 'regular' })
     }
     console.log('Oasis: Proxy settings applied successfully.', proxyConfig)
+
+    setHealthContext({
+      config,
+      active: routesThroughGroups,
+      reapply: async () => applyProxySettings(await loadConfig()),
+      firstHop: firstHopResolver(profile, config, isDown)
+    })
 
     // Update Extension Badge
     const name = profile.name || profile.label || profile.id
@@ -320,4 +343,28 @@ if (__FIREFOX__) {
   const reapply = () => loadConfig().then((config) => applyProxySettings(config))
   chrome.permissions.onAdded.addListener(reapply)
   chrome.permissions.onRemoved.addListener(reapply)
+}
+
+/**
+ * Which proxy a request will try first under the active profile (health watchdog uses this).
+ * IP rules on hostnames are not resolved here, so those requests may be attributed to the default.
+ */
+function firstHopResolver(profile, config, isDown) {
+  if (profile.rules || profile.defaultProfileId) {
+    const table = compilePolicy(
+      profile,
+      config.proxies || {},
+      config.reject,
+      profile.tempRules,
+      config.rulePriority,
+      config.proxyGroups || {},
+      isDown
+    )
+    return async (url) => (await evaluatePolicy(table, url))[0]?.proxyId || null
+  }
+  if (profile.type === 'group') {
+    const action = compileGroup(profile, config.proxies || {}, config.reject, isDown)
+    return async (url) => chainForUrl(action, pacVisibleUrl(url))[0]?.proxyId || null
+  }
+  return async () => null
 }

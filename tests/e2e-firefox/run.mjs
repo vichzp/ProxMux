@@ -93,6 +93,27 @@ try {
     show('socks5 rule exit address', !viaSocks.startsWith('ERR') && viaSocks !== direct, viaSocks)
     show('group dead->socks5 exit', !viaGroup.startsWith('ERR') && viaGroup !== direct, viaGroup)
   }
+  // Health-checked group [black hole, C (not running yet), B]. The first probes mark both dead
+  // members down, so requests go straight to B instead of stalling on the black hole.
+  // (The fake proxies answer probes themselves; CONNECT support is only for https traffic.)
+  await sleep(5000)
+  const timed = async (label, url, want, maxMs) => {
+    const t0 = Date.now()
+    const got = await body(url)
+    const ms = Date.now() - t0
+    const ok = got.startsWith(want) && ms <= maxMs
+    cases.push(ok)
+    console.log(`${ok ? 'PASS' : 'FAIL'}  ${label.padEnd(28)} ${url.padEnd(28)} ${got.split(' ')[0]} in ${ms} ms`)
+  }
+  await timed('health: skip dead members', 'http://h.test/1', 'via-B', 2000)
+  // C comes up; a network change re-probes everything and puts C back ahead of B
+  const proxyC = spawn('python3', [join(here, 'proxies.py'), 'C:18083'], { stdio: 'ignore' })
+  await sleep(800)
+  await body('http://control.test/online')
+  await sleep(3000)
+  await timed('health: recovered member', 'http://h.test/2', 'via-C', 2000)
+  proxyC.kill()
+
   await use('pB')
   await expect('server profile', 'http://other.test/z', 'via-B')
   await use('direct')
