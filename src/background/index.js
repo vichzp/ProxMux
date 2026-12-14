@@ -244,26 +244,52 @@ async function applyProxySettings(config) {
   }
 }
 
-// Proxy authentication handler
-chrome.webRequest.onAuthRequired.addListener(
-  (details) => {
-    if (!details.isProxy) return {}
+// Proxy authentication handler.
+//
+// The MV3 service worker (Chromium) and event page (Firefox) are stopped when idle, and the
+// in-memory credential map starts empty when they wake. The first proxy challenge after a
+// browser start or an idle wake often arrives before any apply has run, so a synchronous
+// lookup missed and the browser showed its own login prompt. Look credentials up
+// asynchronously, loading them from storage when the map is empty.
+const authAttempts = new Map() // requestId -> attempts, so wrong credentials can't loop
 
-    const challenger = details.challenger
-    if (challenger && challenger.host && challenger.port) {
-      const key = `${challenger.host}:${challenger.port}`
-      const credentials = proxyAuthMap[key]
+async function credentialsFor(details) {
+  if (!details.isProxy || !details.challenger) return null
+  const attempts = (authAttempts.get(details.requestId) || 0) + 1
+  authAttempts.set(details.requestId, attempts)
+  if (attempts > 2) return null // rejected twice: let the browser ask the user
+  if (authAttempts.size > 500) authAttempts.clear()
 
-      if (credentials) {
-        console.log(`Oasis: Providing auth for proxy ${key}`)
-        return { authCredentials: credentials }
-      }
-    }
-    return {}
-  },
-  { urls: ['<all_urls>'] },
-  ['blocking']
-)
+  const key = `${details.challenger.host}:${details.challenger.port}`
+  if (!proxyAuthMap[key]) {
+    const config = await loadConfig()
+    proxyAuthMap = { ...collectProxyCredentials(null, config), ...proxyAuthMap }
+  }
+  return proxyAuthMap[key] || null
+}
+
+if (__FIREFOX__) {
+  // Firefox: a blocking listener may return a Promise.
+  chrome.webRequest.onAuthRequired.addListener(
+    async (details) => {
+      const credentials = await credentialsFor(details).catch(() => null)
+      return credentials ? { authCredentials: credentials } : {}
+    },
+    { urls: ['<all_urls>'] },
+    ['blocking']
+  )
+} else {
+  // Chromium: asyncBlocking (webRequestAuthProvider) hands us a callback instead.
+  chrome.webRequest.onAuthRequired.addListener(
+    (details, callback) => {
+      credentialsFor(details)
+        .catch(() => null)
+        .then((credentials) => callback(credentials ? { authCredentials: credentials } : {}))
+    },
+    { urls: ['<all_urls>'] },
+    ['asyncBlocking']
+  )
+}
 
 // Listen for messages
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
