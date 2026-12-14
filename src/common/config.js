@@ -52,6 +52,12 @@ export const DEFAULT_CONFIG = {
 
   ipTags: {},
 
+  // Health checks for proxy groups (see common/health.js)
+  health: {
+    // 'timer': re-probe unreachable members with backoff; 'exhausted': only when a group runs out
+    reprobeDown: 'timer'
+  },
+
   // --- Profiles (Storage Keys: 'proxies', 'pacs', 'policies') ---
 
   // Map of Proxy Servers (Key: ID)

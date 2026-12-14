@@ -91,7 +91,8 @@ export async function saveConfig(config, skipSync = false, skipTouch = false) {
       behavior: config.behavior,
       sync: config.sync,
       rulePriority: config.rulePriority,
-      ipTags: config.ipTags
+      ipTags: config.ipTags,
+      health: config.health
     })
   )
 
@@ -137,6 +138,7 @@ export async function saveGeneralSettings(config, skipSync = false, skipTouch = 
   fullConfig.sync = config.sync
   fullConfig.rulePriority = config.rulePriority
   fullConfig.ipTags = config.ipTags
+  fullConfig.health = config.health
   fullConfig.system = config.system
   fullConfig.direct = config.direct
   fullConfig.reject = config.reject

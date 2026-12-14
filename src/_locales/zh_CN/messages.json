@@ -526,5 +526,22 @@
   "msgUpdateSuccess": { "message": "更新成功" },
   "msgNoChanges": { "message": "无更新内容" },
   "msgPending": { "message": "等待更新..." },
-  "lblUpdating": { "message": "更新中" }
+  "lblUpdating": { "message": "更新中" },
+  "healthHeading": {"message": "代理组健康状态"},
+  "healthRecheck": {"message": "重新检测"},
+  "healthOff": {"message": "此代理所在的组未开启健康检测"},
+  "healthUnknown": {"message": "尚未检测"},
+  "healthUpDetail": {"message": "可连接（$LATENCY$ 毫秒，检测于 $WHEN$）", "placeholders": {"latency": {"content": "$1"}, "when": {"content": "$2"}}},
+  "healthDownDetail": {"message": "不可连接：$ERROR$（检测于 $WHEN$）；恢复前将被跳过", "placeholders": {"error": {"content": "$1"}, "when": {"content": "$2"}}},
+  "healthInactive": {"message": "启用策略或代理组时才会进行健康检测"},
+  "pgHeaderHealth": {"message": "健康检测"},
+  "pgLabelHealth": {"message": "跳过不可连接的代理"},
+  "pgDescHealth": {"message": "逐个检测组内代理，跳过无响应的代理，例如仅能通过 VPN 访问的代理。"},
+  "lblReprobeDown": {"message": "重新检测不可连接的代理"},
+  "descReprobeDown": {"message": "健康检测判定代理不可连接后，何时再次尝试。"},
+  "optReprobeTimer": {"message": "自动"},
+  "optReprobeExhausted": {"message": "组内代理全部不可用时"},
+  "hostAccessTitle": {"message": "ProxMux 尚无法代理流量"},
+  "hostAccessDesc": {"message": "需要在 Firefox 中允许访问所有网站，ProxMux 才能代理请求。"},
+  "hostAccessGrant": {"message": "允许访问"}
 }

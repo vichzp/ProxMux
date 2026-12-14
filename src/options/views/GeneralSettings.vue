@@ -71,6 +71,26 @@
               </select>
             </div>
 
+            <!-- Health: when to recheck unreachable proxies -->
+            <div
+              class="d-flex align-items-center justify-content-between px-4 py-3 hover-bg-subtle transition-colors"
+            >
+              <div class="d-flex items-start">
+                <div>
+                  <p class="text-sm font-medium ui-text-primary m-0">{{ $t('lblReprobeDown') }}</p>
+                  <p class="text-xs ui-text-secondary mt-1 m-0">{{ $t('descReprobeDown') }}</p>
+                </div>
+              </div>
+              <select
+                v-model="config.health.reprobeDown"
+                class="form-select ui-input block rounded-lg border py-0 ps-2 pe-4"
+                style="width: 12rem"
+              >
+                <option value="timer">{{ $t('optReprobeTimer') }}</option>
+                <option value="exhausted">{{ $t('optReprobeExhausted') }}</option>
+              </select>
+            </div>
+
             <!-- Rule Priority -->
             <RulePrioritySettings
               v-model="localRulePriority"
