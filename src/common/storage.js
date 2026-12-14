@@ -11,13 +11,14 @@ import {
   syncFromCloud,
   clearCloudConfig,
   hydrateConfig,
-  optimizePayload
+  optimizePayload,
+  readCloud
 } from './storage/sync'
 
 // Re-export core functions
 export { loadConfig, touchConfig }
 // Re-export sync functions
-export { syncToCloud, syncFromCloud, clearCloudConfig, hydrateConfig, optimizePayload }
+export { syncToCloud, syncFromCloud, clearCloudConfig, hydrateConfig, optimizePayload, readCloud }
 
 /**
  * Save configuration to storage and trigger auto-sync.

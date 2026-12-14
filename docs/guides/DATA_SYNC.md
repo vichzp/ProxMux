@@ -1,15 +1,31 @@
 # Data Management & Backup
 
-Oasis utilizes Chrome's native cloud infrastructure for secure, portable, and synchronized configuration management.
+ProxMux syncs your configuration through one of three stores, chosen under **Data Synchronization → Sync Storage**:
 
-## 1. Chrome Cloud Sync
+| Store | Where the data goes | Notes |
+| --- | --- | --- |
+| Browser account sync | `chrome.storage.sync` (Chrome, Edge, Firefox account) | Default. Chunked to the browser's 8 KB per-item limit. Changes arrive on other devices automatically. |
+| WebDAV | One file at a URL you give, HTTP Basic auth | Nextcloud, Apache `mod_dav`, nginx, rclone, and similar. The parent folder is created if missing. |
+| S3-compatible | One object in a bucket, SigV4 signed | AWS, RustFS, MinIO, Garage, R2. Path-style addressing by default. |
 
-**Chrome Sync Storage** is used for the automated synchronization of settings, including profiles, policies, and global configurations across devices.
+WebDAV and S3 are checked every 15 minutes and at browser start; every save pushes.
+
+### Encryption
+
+Set an **encryption passphrase** to encrypt the synced data before it leaves the browser (AES-256-GCM, key from PBKDF2-SHA256 with 600,000 iterations). Use the same passphrase on every device. The version, time and device name stay readable so devices can compare versions without the passphrase, and they are bound to the ciphertext so they can't be altered. A device without the right passphrase shows the cloud copy as locked and never overwrites your local settings with it.
+
+The passphrase and the WebDAV/S3 credentials are stored only in this browser's local storage. They are never synced and never included in exports.
+
+### Host access
+
+The extension talks to WebDAV and S3 servers directly, so their CORS settings don't matter. On Firefox, saving the settings asks for access to the server's host if ProxMux doesn't have it yet.
 
 ### Conflict Resolution
 
 > [!IMPORTANT]
 > The "Sync Conflict" modal appears when local and cloud versions diverge.
+
+A push is refused when another device has pushed since this device last synced (version check, plus `If-Match` on the stored file's ETag), and the modal opens instead.
 
 - **Pull from Cloud**: Overwrites local settings with the cloud version.
 - **Push to Cloud**: Overwrites the cloud version with current local settings.

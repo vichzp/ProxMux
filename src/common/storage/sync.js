@@ -2,28 +2,9 @@ import { DEFAULT_CONFIG } from '../config'
 import { fetchRuleSetContent } from '../ruleset'
 import { loadConfig, saveConfig } from './core'
 
-// chrome.storage.sync limits each item to 8192 bytes, measured as the key plus the
-// JSON-serialized value in UTF-8. Quotes in the config JSON are escaped again when a chunk is
-// serialized, and non-ASCII text takes several bytes, so chunk by that measure, not by length.
-const SYNC_ITEM_BUDGET = 8192 - 64 // headroom for the key ("sync_chunk_NN")
-const utf8Length = (str) => new TextEncoder().encode(str).length
-
-/** Split a string into pieces that each fit one chrome.storage.sync item. */
-export function splitForSyncStorage(str, budget = SYNC_ITEM_BUDGET) {
-  const chunks = []
-  let start = 0
-  while (start < str.length) {
-    let end = Math.min(str.length, start + budget)
-    while (utf8Length(JSON.stringify(str.slice(start, end))) > budget) {
-      end = start + Math.max(1, Math.floor((end - start) * 0.8))
-    }
-    // Never split a UTF-16 surrogate pair
-    if (end < str.length && /[\uD800-\uDBFF]/.test(str[end - 1])) end -= 1
-    chunks.push(str.slice(start, end))
-    start = end
-  }
-  return chunks
-}
+export { splitForSyncStorage } from '../sync/chunks'
+import { backendFor, loadBackendSettings } from '../sync/backends'
+import { seal, open, FORMAT } from '../sync/envelope'
 
 /**
  * Optimize config payload by stripping cached content.
@@ -166,8 +147,47 @@ export async function triggerAutoSync(config) {
   }
 }
 
+function deviceLabel() {
+  const ua = globalThis.navigator?.userAgent || ''
+  const browser = /Firefox\//.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Vivaldi/.test(ua) ? 'Vivaldi' : 'Chrome'
+  const os = /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : ''
+  return os ? `${browser} on ${os}` : browser
+}
+
 /**
- * Sync Local Config to Cloud.
+ * Read what the configured backend holds.
+ * @returns {Promise<{meta, payload, etag} | null>} payload is null when it can't be decrypted
+ *   (meta.locked = true); throws on network/backend errors.
+ */
+export async function readCloud(settings = null) {
+  const s = settings || (await loadBackendSettings())
+  const stored = await backendFor(s).read()
+  if (!stored) return null
+  let parsed
+  try {
+    parsed = JSON.parse(stored.text)
+  } catch {
+    throw new Error('Sync data is corrupt')
+  }
+  if (!parsed || parsed.format !== FORMAT) {
+    // Oasis-era browser sync: the raw config JSON
+    return {
+      meta: { version: parsed.version || 0, timestamp: parsed.updatedAt },
+      payload: parsed,
+      etag: stored.etag
+    }
+  }
+  try {
+    const { meta, payload } = await open(stored.text, s.passphrase || '')
+    return { meta, payload, etag: stored.etag }
+  } catch (e) {
+    if (e.message !== 'SYNC_PASSPHRASE') throw e
+    return { meta: { ...(parsed.meta || {}), locked: true }, payload: null, etag: stored.etag }
+  }
+}
+
+/**
+ * Sync Local Config to Cloud (the configured backend).
  */
 export async function syncToCloud(config, force = false) {
   const payload = JSON.parse(JSON.stringify(config))
@@ -175,61 +195,40 @@ export async function syncToCloud(config, force = false) {
 
   if (payload.sync) delete payload.sync
   if (payload.activeProfileId) delete payload.activeProfileId
-
   optimizePayload(payload)
 
-  const jsonString = JSON.stringify(payload)
-  const chunks = splitForSyncStorage(jsonString)
-  const totalChunks = chunks.length
-
-  const storageData = {
-    sync_meta: {
-      count: totalChunks,
-      version: currentVersion,
-      timestamp: payload.updatedAt || Date.now()
-    }
-  }
-
-  chunks.forEach((chunk, i) => {
-    storageData[`sync_chunk_${i}`] = chunk
-  })
-
   try {
-    const allKeys = await chrome.storage.sync.get(null)
+    const settings = await loadBackendSettings()
+    const backend = backendFor(settings)
+    const current = await readCloud(settings)
 
-    if (!force && allKeys.sync_meta) {
-      const cloudVersion = allKeys.sync_meta.version || 0
+    if (!force && current) {
+      const cloudVersion = current.meta.version || 0
       const localState = await chrome.storage.local.get('sync_state')
       let lastSyncedVersion = localState.sync_state?.lastSyncedVersion ?? -1
 
-      // Migration edge case: local device has data, cloud has data, but local never recorded lastSyncedVersion.
-      // If local version is at least the cloud version, assume local is the valid master and sync_state was simply introduced late.
+      // Migration edge case: local device has data, cloud has data, but local never recorded
+      // lastSyncedVersion. If local is at least the cloud version, treat local as the master.
       if (lastSyncedVersion === -1) {
-        if (currentVersion >= cloudVersion || cloudVersion === 0) {
-          lastSyncedVersion = cloudVersion
-        } else {
-          lastSyncedVersion = 0 // Fallback to 0 if cloud is strictly newer and local is unaware
-        }
+        lastSyncedVersion = currentVersion >= cloudVersion || cloudVersion === 0 ? cloudVersion : 0
       }
-
-      // If cloud version is greater than the version this device last synced/pulled, we have a conflict
-      if (cloudVersion > lastSyncedVersion) {
-        throw new Error('SYNC_CONFLICT')
-      }
+      // Cloud moved on since this device last synced: conflict
+      if (cloudVersion > lastSyncedVersion) throw new Error('SYNC_CONFLICT')
     }
 
-    const keysToRemove = Object.keys(allKeys).filter(
-      (k) => k.startsWith('sync_chunk_') || k === 'config' || k === 'sync_preview'
-    )
-    if (keysToRemove.length > 0) await chrome.storage.sync.remove(keysToRemove)
-    await chrome.storage.sync.set(storageData)
+    const meta = {
+      version: currentVersion,
+      timestamp: payload.updatedAt || Date.now(),
+      device: deviceLabel()
+    }
+    const text = await seal(payload, meta, settings.passphrase || '')
+    // ifMatch guards against a write from another device between our read and this write
+    // (null = expect nothing stored; undefined = the backend gave no tag, so skip the check)
+    await backend.write(text, force ? {} : { ifMatch: current ? (current.etag ?? undefined) : null })
 
-    // Update local last synced version
     await chrome.storage.local.set({ sync_state: { lastSyncedVersion: currentVersion } })
   } catch (e) {
-    if (e.message !== 'SYNC_CONFLICT') {
-      console.error('Failed to sync to cloud:', e)
-    }
+    if (e.message !== 'SYNC_CONFLICT') console.error('Failed to sync to cloud:', e)
     throw e
   }
 }
@@ -242,27 +241,13 @@ export async function syncFromCloud(force = false) {
     const local = await loadConfig()
     if (!force && (!local.sync || !local.sync.enabled)) return false
 
-    const keys = await chrome.storage.sync.get(null)
-    let cloudConfig = null
-    let uniqueVersion = 0
-
-    if (keys.sync_meta) {
-      const count = keys.sync_meta.count
-      uniqueVersion = keys.sync_meta.version
-      let combinedJson = ''
-      for (let i = 0; i < count; i++) {
-        if (keys[`sync_chunk_${i}`]) combinedJson += keys[`sync_chunk_${i}`]
-        else return false
-      }
-      try {
-        cloudConfig = JSON.parse(combinedJson)
-      } catch (e) {
-        return false
-      }
-    } else if (keys.config) {
-      cloudConfig = keys.config
-      uniqueVersion = cloudConfig.version || 0
+    const cloud = await readCloud()
+    if (!cloud || !cloud.payload) {
+      if (cloud?.meta?.locked) console.warn('ProxMux: cloud data is encrypted; set the sync passphrase to pull it')
+      return false
     }
+    const cloudConfig = cloud.payload
+    const uniqueVersion = cloud.meta.version || cloudConfig.version || 0
 
     if (!cloudConfig) return false
 
@@ -313,12 +298,7 @@ export async function syncFromCloud(force = false) {
  */
 export async function clearCloudConfig() {
   try {
-    const allKeys = await chrome.storage.sync.get(null)
-    const keysToRemove = Object.keys(allKeys).filter(
-      (k) =>
-        k === 'sync_meta' || k.startsWith('sync_chunk_') || k === 'config' || k === 'sync_preview'
-    )
-    if (keysToRemove.length > 0) await chrome.storage.sync.remove(keysToRemove)
+    await backendFor(await loadBackendSettings()).remove()
   } catch (e) {
     console.error('Failed to clear cloud config:', e)
     throw e

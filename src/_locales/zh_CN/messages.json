@@ -543,5 +543,33 @@
   "optReprobeExhausted": {"message": "组内代理全部不可用时"},
   "hostAccessTitle": {"message": "ProxMux 尚无法代理流量"},
   "hostAccessDesc": {"message": "需要在 Firefox 中允许访问所有网站，ProxMux 才能代理请求。"},
-  "hostAccessGrant": {"message": "允许访问"}
+  "hostAccessGrant": {"message": "允许访问"},
+  "lblSyncBackend": { "message": "同步存储" },
+  "lblSyncBackendType": { "message": "存储位置" },
+  "optSyncBrowser": { "message": "浏览器账号同步" },
+  "optSyncS3": { "message": "S3 兼容存储" },
+  "lblSyncFileUrl": { "message": "文件 URL" },
+  "lblSyncUsername": { "message": "用户名" },
+  "lblSyncPassword": { "message": "密码" },
+  "lblSyncEndpoint": { "message": "端点" },
+  "lblSyncRegion": { "message": "区域" },
+  "lblSyncBucket": { "message": "存储桶" },
+  "lblSyncObjectKey": { "message": "对象键" },
+  "lblSyncAccessKey": { "message": "访问密钥 ID" },
+  "lblSyncSecretKey": { "message": "私有访问密钥" },
+  "lblSyncPathStyle": { "message": "路径样式寻址" },
+  "lblSyncPassphrase": { "message": "加密口令" },
+  "descSyncPassphrase": { "message": "可选。数据离开浏览器前使用 AES-GCM 加密。所有设备须使用相同口令。口令仅保存在本设备。" },
+  "btnSyncTest": { "message": "测试连接" },
+  "msgSyncBackendSaved": { "message": "同步存储已保存" },
+  "msgSyncTestEmpty": { "message": "连接成功，尚无数据。" },
+  "msgSyncCloudLocked": { "message": "云端数据已加密，请设置其他设备使用的口令。" },
+  "msgSyncTestFound": {
+    "message": "连接成功，找到来自 $DEVICE$ 的 v$VERSION$。",
+    "placeholders": {"version": {"content": "$1"}, "device": {"content": "$2"}}
+  },
+  "msgSyncTestLocked": {
+    "message": "连接成功，找到 v$VERSION$，但使用了不同的口令加密。",
+    "placeholders": {"version": {"content": "$1"}}
+  }
 }

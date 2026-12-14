@@ -96,9 +96,17 @@
         </div>
       </section>
 
+      <SyncBackendCard @saved="onBackendSaved" />
+
       <!-- Sync Status Section -->
       <div class="d-flex flex-column gap-4">
-        <div class="d-flex align-items-stretch justify-content-center gap-4">
+        <p v-if="cloudLocked" class="text-xs text-warning text-center m-0">
+          <i class="bi bi-lock"></i> {{ $t('msgSyncCloudLocked') }}
+        </p>
+        <p v-else-if="cloudError" class="text-xs text-danger text-center m-0">
+          <i class="bi bi-exclamation-triangle"></i> {{ cloudError }}
+        </p>
+        <div class="d-flex flex-wrap align-items-stretch justify-content-center gap-4">
           <SyncVersionCard
             :title="$t('lblLocalVersion')"
             :data="config"
@@ -109,7 +117,7 @@
         <div class="d-flex justify-content-center gap-4">
           <div class="flex-1 d-flex justify-content-center">
             <button
-              @click="handleSyncToCloud"
+              @click="handleSyncToCloud()"
               class="d-flex align-items-center gap-2 px-4 py-2 ui-button-secondary rounded-lg border transition-all"
             >
               <i class="bi bi-cloud-upload" style="font-size: 12px"></i>
@@ -163,12 +171,15 @@ import SyncConflictModal from '../../components/sync/SyncConflictModal.vue'
 import UpdateStatusModal from '../../components/sync/UpdateStatusModal.vue'
 import BaseDetailView from '../../components/base/BaseDetailView.vue'
 import SyncVersionCard from '../../components/sync/SyncVersionCard.vue'
+import SyncBackendCard from '../../components/sync/SyncBackendCard.vue'
 import { useDataSync } from '../../composables/useDataSync'
 
 const fileInput = ref(null)
 const {
   config,
   cloudConfig,
+  cloudLocked,
+  cloudError,
   showConflictModal,
   softwareVersion,
   loadLocalData,
@@ -180,6 +191,12 @@ const {
   resolveConflictLocal,
   cancelAutoSync
 } = useDataSync()
+
+// A new backend starts with no record of what this device last pushed there
+const onBackendSaved = async () => {
+  await chrome.storage.local.remove('sync_state')
+  await loadCloudData()
+}
 
 const isUpdatingRules = ref(false)
 const showUpdateModal = ref(false)
