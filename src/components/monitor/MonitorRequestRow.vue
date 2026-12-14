@@ -163,7 +163,20 @@ const getStatusClass = (status) => {
   color: var(--ui-url-host);
   font-weight: 600;
 }
-.url-seg:hover {
-  background: var(--ui-bg-active);
+/* Hover shows what a click copies: the host alone, or the whole URL */
+.url-host:hover {
+  background: color-mix(in srgb, var(--ui-url-host) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-url-host) 45%, transparent);
+}
+.request-url:has(.url-rest:hover) .url-seg {
+  background: rgba(var(--bs-primary-rgb), 0.22);
+}
+.request-url:has(.url-rest:hover) .url-seg:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.request-url:has(.url-rest:hover) .url-seg:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 </style>
