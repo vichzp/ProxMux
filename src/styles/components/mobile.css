@@ -205,7 +205,8 @@
     min-width: 32px;
     min-height: 32px;
   }
-  /* Line 1: grip, toggle, main cell, actions. Line 2: the side cells, side by side. */
+  /* Line 1: grip, toggle, main cell. Line 2: the side cells, then the actions.
+     Rows without side cells (dividers) keep their actions on line 1. */
   .mrow-main {
     width: auto !important;
     flex: 1 1 0;
@@ -215,9 +216,12 @@
   .mrow-actions {
     order: 3;
   }
+  :has(> .mrow-side) > .mrow-actions {
+    order: 11;
+  }
   .mrow-side {
     width: auto !important;
-    flex: 1 1 40%;
+    flex: 1 1 0;
     min-width: 0;
     order: 10;
   }
