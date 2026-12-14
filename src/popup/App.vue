@@ -209,20 +209,30 @@ const openOptions = () =>
   chrome.runtime.openOptionsPage
     ? chrome.runtime.openOptionsPage()
     : window.open(chrome.runtime.getURL('options.html'))
-const openMonitor = () => window.open(chrome.runtime.getURL('src/monitor/index.html'))
-const openSidePanel = async () => {
+// The side panel (Firefox: sidebar) shows one page at a time: the downloads list or the monitor.
+// Set its page, then open it. On both browsers open() must be called without an await in
+// front of it, or it no longer counts as a user action.
+const DOWNLOADS_PANEL = 'src/sidepanel/index.html'
+const MONITOR_PANEL = 'src/monitor/index.html?panel=1'
+const openPanel = async (path) => {
   if (!chrome.sidePanel?.open && globalThis.browser?.sidebarAction?.open) {
-    // Firefox desktop: the side panel page is the sidebar. open() must run before any await,
-    // or Firefox no longer treats it as a user action.
-    globalThis.browser.sidebarAction.open().finally(() => window.close())
+    const sidebar = globalThis.browser.sidebarAction
+    sidebar.setPanel({ panel: chrome.runtime.getURL(path) })
+    sidebar.open().finally(() => window.close())
     return
   }
-  const windowId = (await chrome.windows.getCurrent()).id
   if (chrome.sidePanel?.open) {
+    chrome.sidePanel.setOptions({ path, enabled: true })
+    const windowId = (await chrome.windows.getCurrent()).id
     await chrome.sidePanel.open({ windowId })
     window.close()
+    return
   }
+  // No side panel (Android): open the page in a tab
+  window.open(chrome.runtime.getURL(path.replace('?panel=1', '')))
 }
+const openMonitor = () => openPanel(MONITOR_PANEL)
+const openSidePanel = () => openPanel(DOWNLOADS_PANEL)
 
 const isProtocolSupported = computed(() => /^https?:/.test(currentTabUrl.value))
 const showMonitorIcon = computed(() => !!config.value?.behavior?.connectionMonitoring)

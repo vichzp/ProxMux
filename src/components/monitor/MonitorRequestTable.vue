@@ -5,7 +5,7 @@
   >
     <!-- Table Header (Sticky) -->
     <div
-      class="d-flex align-items-center gap-3 px-4 py-2 border-bottom text-xs font-semibold ui-text-tertiary text-uppercase position-sticky top-0"
+      class="monitor-table-head d-flex align-items-center gap-3 px-4 py-2 border-bottom text-xs font-semibold ui-text-tertiary text-uppercase position-sticky top-0"
       style="background: var(--ui-bg-subtle); min-width: 1050px; z-index: 10"
     >
       <div style="width: 80px" class="flex-shrink-0">{{ $t('colTime') }}</div>

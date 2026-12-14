@@ -579,5 +579,6 @@
   "tipCopyUrl": { "message": "点击复制 URL" },
   "tipCopyDomain": { "message": "点击复制域名" },
   "msgMonitoringOff": { "message": "请求监控已关闭" },
-  "msgMonitoringOffHint": { "message": "在常规设置中开启请求监控以记录请求。" }
+  "msgMonitoringOffHint": { "message": "在常规设置中开启请求监控以记录请求。" },
+  "tipOpenFullMonitor": { "message": "打开完整监控页面" }
 }

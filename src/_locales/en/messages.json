@@ -600,5 +600,6 @@
   "tipCopyUrl": { "message": "Click to copy URL" },
   "tipCopyDomain": { "message": "Click to copy domain" },
   "msgMonitoringOff": { "message": "Request monitoring is off" },
-  "msgMonitoringOffHint": { "message": "Turn on Request Monitor in General Settings to record requests." }
+  "msgMonitoringOffHint": { "message": "Turn on Request Monitor in General Settings to record requests." },
+  "tipOpenFullMonitor": { "message": "Open the full monitor" }
 }

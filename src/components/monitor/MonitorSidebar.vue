@@ -1,5 +1,5 @@
 <template>
-  <aside class="d-flex flex-column border-end" style="width: 320px; background: var(--ui-bg-card)">
+  <aside class="monitor-sidebar d-flex flex-column border-end" style="width: 320px; background: var(--ui-bg-card)">
     <div class="flex-1 overflow-y-auto custom-scrollbar">
       <!-- All Requests Option -->
       <div
