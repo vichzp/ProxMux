@@ -15,9 +15,9 @@ ProxMux sends each request through the right proxy based on your rules. It is ga
 
 | Area | What it adds | Status |
 | --- | --- | --- |
-| Firefox | Firefox desktop and Android builds, routing through `proxy.onRequest` and sharing one rule compiler with the Chromium PAC output | In progress ([#2](https://github.com/vichzp/ProxMux/pull/2)) |
-| Health-checked groups | Probes each group member and drops unreachable ones from the failover chain until they recover | Planned |
-| WebDAV and S3 sync | Syncs settings to your own WebDAV server or S3 bucket, encrypted client-side | Planned |
+| Firefox | Firefox desktop and Android builds, routing through `proxy.onRequest` and sharing one rule compiler with the Chromium PAC output | Done ([#2](https://github.com/vichzp/ProxMux/pull/2)) |
+| Health-checked groups | Probes each group member and drops unreachable ones from the failover chain until they recover | Done ([#4](https://github.com/vichzp/ProxMux/pull/4)) |
+| WebDAV and S3 sync | Syncs settings to your own WebDAV server or S3 bucket, encrypted client-side | In progress |
 | Mobile-friendly settings | Layouts for the settings and popup that work on phones (Firefox, Edge and Vivaldi for Android) | Planned |
 
 ## Browsers
@@ -46,7 +46,7 @@ npm run build              # Chromium build in dist/
 - **Smart Rule Merging**: Intelligent optimization and contraction of routing rules.
 - **Unsaved Changes Protection**: Strict navigation guards to prevent data loss during editing.
 - **Context-Aware**: Add rules directly from the page, downloads, or monitoring logs.
-- **Cross-Device Sync**: Synchronize your entire environment through browser sync storage.
+- **Cross-Device Sync**: Synchronize your entire environment through browser sync storage, your own WebDAV server or an S3 bucket, optionally encrypted with a passphrase.
 
 ---
 
@@ -60,7 +60,7 @@ These guides come from upstream Oasis and still describe the shared features:
 - [**Monitoring & Analytics**](docs/guides/MONITORING.md) - Real-time request monitoring, match debugging, and IP Tags.
 - [**Interactive Features**](docs/guides/INTERACTIVE.md) - Using the Popup, Sidepanel, Quick Add, and Context Menus.
 - [**Extension Configuration**](docs/guides/EXTENSION_CONFIG.md) - Theme customization, browser behavior, and global rules.
-- [**Data Management & Sync**](docs/guides/DATA_SYNC.md) - Chrome Cloud Sync, backups, and conflict resolution.
+- [**Data Management & Sync**](docs/guides/DATA_SYNC.md) - Browser, WebDAV and S3 sync, encryption, backups, and conflict resolution.
 
 ## Upstream
 

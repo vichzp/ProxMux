@@ -7,7 +7,8 @@ import {
   exportConfig,
   importConfig,
   clearLocalConfig,
-  clearCloudConfig
+  clearCloudConfig,
+  readCloud
 } from '../common/storage'
 import { DEFAULT_CONFIG } from '../common/config'
 import { t } from '../common/i18n'
@@ -32,31 +33,33 @@ export function useDataSync() {
     compareVersions()
   }
 
+  const cloudLocked = ref(false)
+  const cloudError = ref('')
+
   const loadCloudData = async () => {
+    cloudLocked.value = false
+    cloudError.value = ''
     try {
-      const result = await chrome.storage.sync.get(null)
-      if (result.sync_meta) {
-        const count = result.sync_meta.count
-        let combinedJson = ''
-        try {
-          for (let i = 0; i < count; i++) {
-            if (result[`sync_chunk_${i}`]) combinedJson += result[`sync_chunk_${i}`]
-            else throw new Error(`Missing chunk ${i}`)
-          }
-          cloudConfig.value = JSON.parse(combinedJson)
-          if (!cloudConfig.value.timestamp) cloudConfig.value.timestamp = result.sync_meta.timestamp
-        } catch (err) {
-          console.error('[DataSync] Reassembly failed:', err)
-          cloudConfig.value = null
-        }
-      } else if (result.config) {
-        cloudConfig.value = result.config
-      } else {
+      const cloud = await readCloud()
+      if (!cloud) {
         cloudConfig.value = null
+      } else if (!cloud.payload) {
+        // Encrypted with a passphrase this device doesn't have: show the meta only
+        cloudLocked.value = true
+        cloudConfig.value = { version: cloud.meta.version, timestamp: cloud.meta.timestamp }
+      } else {
+        cloudConfig.value = {
+          ...cloud.payload,
+          version: cloud.meta.version || cloud.payload.version,
+          timestamp: cloud.payload.timestamp || cloud.meta.timestamp,
+          device: cloud.meta.device
+        }
       }
       compareVersions()
     } catch (e) {
       console.error('Failed to load cloud data', e)
+      cloudConfig.value = null
+      cloudError.value = e.message || String(e)
     }
   }
 
@@ -148,6 +151,8 @@ export function useDataSync() {
     showConflictModal,
     softwareVersion,
     cloudNewer,
+    cloudLocked,
+    cloudError,
     loadLocalData,
     loadCloudData,
     handleSyncToCloud,

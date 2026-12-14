@@ -564,5 +564,33 @@
   "optReprobeExhausted": {"message": "When a group runs out"},
   "hostAccessTitle": {"message": "ProxMux can't route traffic yet"},
   "hostAccessDesc": {"message": "Firefox needs you to allow access to all sites before ProxMux can proxy requests."},
-  "hostAccessGrant": {"message": "Allow access"}
+  "hostAccessGrant": {"message": "Allow access"},
+  "lblSyncBackend": { "message": "Sync Storage" },
+  "lblSyncBackendType": { "message": "Store in" },
+  "optSyncBrowser": { "message": "Browser account sync" },
+  "optSyncS3": { "message": "S3-compatible" },
+  "lblSyncFileUrl": { "message": "File URL" },
+  "lblSyncUsername": { "message": "Username" },
+  "lblSyncPassword": { "message": "Password" },
+  "lblSyncEndpoint": { "message": "Endpoint" },
+  "lblSyncRegion": { "message": "Region" },
+  "lblSyncBucket": { "message": "Bucket" },
+  "lblSyncObjectKey": { "message": "Object key" },
+  "lblSyncAccessKey": { "message": "Access key ID" },
+  "lblSyncSecretKey": { "message": "Secret access key" },
+  "lblSyncPathStyle": { "message": "Path-style addressing" },
+  "lblSyncPassphrase": { "message": "Encryption passphrase" },
+  "descSyncPassphrase": { "message": "Optional. Encrypts the synced data (AES-GCM) before it leaves this browser. Use the same passphrase on every device. Stored only on this device." },
+  "btnSyncTest": { "message": "Test connection" },
+  "msgSyncBackendSaved": { "message": "Sync storage saved" },
+  "msgSyncTestEmpty": { "message": "Connected. Nothing stored yet." },
+  "msgSyncCloudLocked": { "message": "Cloud data is encrypted. Set the passphrase used on the other device." },
+  "msgSyncTestFound": {
+    "message": "Connected. Found v$VERSION$ from $DEVICE$.",
+    "placeholders": {"version": {"content": "$1"}, "device": {"content": "$2"}}
+  },
+  "msgSyncTestLocked": {
+    "message": "Connected. Found v$VERSION$, encrypted with a different passphrase.",
+    "placeholders": {"version": {"content": "$1"}}
+  }
 }

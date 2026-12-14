@@ -2,6 +2,8 @@
 import { applyFirefoxProfile, resetFirefoxProxy } from './firefoxProxy'
 import { DEFAULT_CONFIG } from '../common/config'
 import { loadConfig, saveConfig, syncFromCloud } from '../common/storage'
+import { loadBackendSettings } from '../common/sync/backends'
+import './remoteSync'
 import { createProxyConfig, collectProxyCredentials } from '../common/proxy_config'
 import { loadHealth, isDownFor, setHealthContext } from './health'
 import { monitoredProxyIds } from '../common/health'
@@ -128,7 +130,8 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
 
   if (area === 'sync' && changes.sync_meta) {
-    console.log('Oasis: Cloud sync data changed, attempting to sync to local...')
+    if ((await loadBackendSettings()).type !== 'browser') return
+    console.log('ProxMux: browser sync data changed, pulling...')
     await syncFromCloud()
   }
 })

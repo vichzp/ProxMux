@@ -60,6 +60,9 @@ vi.mock('../../../components/base/BaseDetailView.vue', () => ({
     props: ['title', 'maxWidth']
   }
 }))
+vi.mock('../../../components/sync/SyncBackendCard.vue', () => ({
+  default: { name: 'SyncBackendCard', template: '<div></div>' }
+}))
 vi.mock('../../../components/sync/SyncVersionCard.vue', () => ({
   default: {
     name: 'SyncVersionCard',
