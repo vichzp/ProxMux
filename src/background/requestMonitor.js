@@ -10,30 +10,14 @@ chrome.webRequest.onBeforeRedirect.addListener(onRequestRedirectHandler, { urls:
 chrome.webRequest.onErrorOccurred.addListener(onRequestErrorHandler, { urls: ['<all_urls>'] })
 console.log('Oasis: Request Monitor initialized (forward-only mode).')
 
-// Check if we should monitor usage (Auto Policy Active AND Monitoring Enabled)
+// Record whenever monitoring is on, whatever the active profile (policy, proxy, group, PAC,
+// direct or system). The monitor page works out which rule or profile handled each request.
 async function shouldMonitorRequest() {
   try {
     const config = await loadConfig()
-
-    // 1. Check if monitoring is enabled globally
-    if (!config.behavior?.connectionMonitoring) {
-      return { shouldMonitor: false }
-    }
-
-    const activeId = config.activeProfileId
-
-    // 2. Check if it's a policy (has rules or defaultProfileId)
-    let profile = null
-    if (config.policies) {
-      profile = config.policies[activeId]
-    }
-
-    if (profile && (profile.rules || profile.defaultProfileId)) {
-      return { shouldMonitor: true, policyId: activeId }
-    }
-    return { shouldMonitor: false, policyId: null }
+    return { shouldMonitor: !!config.behavior?.connectionMonitoring }
   } catch (e) {
-    return { shouldMonitor: false, policyId: null }
+    return { shouldMonitor: false }
   }
 }
 

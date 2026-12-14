@@ -69,7 +69,12 @@
           </div>
         </div>
 
-        <MonitorRequestTable :requests="filteredRequests" :ipTags="ipTags" @copy="copyText" />
+        <MonitorRequestTable
+          :requests="filteredRequests"
+          :ipTags="ipTags"
+          :monitoringOff="monitoringOff"
+          @copy="copyText"
+        />
 
         <div
           class="d-flex align-items-center justify-content-between px-4 py-2 border-top text-xs ui-text-tertiary"
@@ -260,6 +265,8 @@ const handleQuickAddMerge = async ({ targetId, conflictMode, rules: mergedRules 
   showQuickAddModal.value = false
 }
 
+const monitoringOff = ref(false)
+
 // Lifecycle Hooks
 const loadConfigData = async () => {
   const config = await loadConfig()
@@ -267,6 +274,7 @@ const loadConfigData = async () => {
   configProxies.value = config.proxies || {}
   configProxyGroups.value = config.proxyGroups || {}
   activeProfileId.value = config.activeProfileId || ''
+  monitoringOff.value = !config.behavior?.connectionMonitoring
   return config
 }
 

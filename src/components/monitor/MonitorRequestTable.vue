@@ -9,9 +9,6 @@
       style="background: var(--ui-bg-subtle); min-width: max-content; z-index: 10"
     >
       <div style="width: 80px" class="flex-shrink-0">{{ $t('colTime') }}</div>
-      <div style="width: 140px" class="flex-shrink-0 d-flex align-items-center gap-1">
-        {{ $t('colDomain') }} <i class="bi bi-clipboard text-muted opacity-50 text-xxs"></i>
-      </div>
       <div style="width: 180px" class="flex-shrink-0">{{ $t('colPattern') }}</div>
       <div style="width: 120px" class="flex-shrink-0">{{ $t('colProxyName') }}</div>
       <div style="width: 140px" class="flex-shrink-0 d-flex align-items-center gap-1">
@@ -20,7 +17,7 @@
       <div style="width: 70px" class="text-end flex-shrink-0">{{ $t('colDuration') }}</div>
       <div style="width: 60px" class="flex-shrink-0">{{ $t('colMethod') }}</div>
       <div style="width: 60px" class="flex-shrink-0">{{ $t('colStatus') }}</div>
-      <div style="width: 300px" class="flex-shrink-0 d-flex align-items-center gap-1">
+      <div style="width: 480px" class="flex-shrink-0 d-flex align-items-center gap-1">
         {{ $t('colURL') }} <i class="bi bi-clipboard text-muted opacity-50 text-xxs"></i>
       </div>
     </div>
@@ -42,8 +39,14 @@
       class="d-flex flex-column align-items-center justify-content-center py-5 ui-text-tertiary"
     >
       <i class="bi bi-inbox fs-1 mb-2"></i>
-      <span class="text-sm">{{ $t('msgNoRequests') }}</span>
-      <span class="text-xs mt-1">{{ $t('msgNavigateToSeeRequests') }}</span>
+      <template v-if="monitoringOff">
+        <span class="text-sm">{{ $t('msgMonitoringOff') }}</span>
+        <span class="text-xs mt-1">{{ $t('msgMonitoringOffHint') }}</span>
+      </template>
+      <template v-else>
+        <span class="text-sm">{{ $t('msgNoRequests') }}</span>
+        <span class="text-xs mt-1">{{ $t('msgNavigateToSeeRequests') }}</span>
+      </template>
     </div>
   </div>
 </template>
@@ -53,7 +56,8 @@ import MonitorRequestRow from './MonitorRequestRow.vue'
 
 defineProps({
   requests: { type: Array, required: true },
-  ipTags: { type: Object, default: () => ({}) }
+  ipTags: { type: Object, default: () => ({}) },
+  monitoringOff: { type: Boolean, default: false }
 })
 
 defineEmits(['copy'])

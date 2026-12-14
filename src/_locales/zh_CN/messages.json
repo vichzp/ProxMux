@@ -574,5 +574,10 @@
   },
   "navMenu": { "message": "菜单" },
   "btnMoveUp": { "message": "上移" },
-  "btnMoveDown": { "message": "下移" }
+  "btnMoveDown": { "message": "下移" },
+  "lblActiveProfile": { "message": "当前配置" },
+  "tipCopyUrl": { "message": "点击复制 URL" },
+  "tipCopyDomain": { "message": "点击复制域名" },
+  "msgMonitoringOff": { "message": "请求监控已关闭" },
+  "msgMonitoringOffHint": { "message": "在常规设置中开启请求监控以记录请求。" }
 }

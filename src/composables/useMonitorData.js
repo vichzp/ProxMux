@@ -67,10 +67,11 @@ export function useMonitorData(historyLimit, matchFn) {
     if (!isHttp && request.type !== 'main_frame' && !tabs.value[request.tabId]) {
       return // Drop background noise from non-HTTP idle tabs
     }
-    const { rule, proxy, ruleSource } = matchFn(request.url)
+    const { rule, proxy, ruleSource, wholeProfile } = matchFn(request.url)
     request.matchedRule = rule
     request.proxyUsed = proxy
     request.ruleSource = ruleSource
+    request.wholeProfile = !!wholeProfile
     request.domain = getHostname(request.url)
 
     requests.value.push(request)
