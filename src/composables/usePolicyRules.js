@@ -89,7 +89,7 @@ export function usePolicyRules(rulesRef, options = {}) {
     nextTick(() => revalidateAll())
   }
 
-  const { dragOverIndex, handleDragStart, handleDragOver, handleDrop, handleDragEnd } =
+  const { dragOverIndex, moveItem, handleDragStart, handleDragOver, handleDrop, handleDragEnd } =
     useDragDrop(rulesRef)
 
   // RuleSet Logic
@@ -182,6 +182,7 @@ export function usePolicyRules(rulesRef, options = {}) {
     handleDragOver,
     handleDrop,
     handleDragEnd,
+    moveItem,
     triggerRuleSetFetch
   }
 }

@@ -15,9 +15,9 @@
     <div class="ui-card rounded-xl border divide-y divide-border shadow-sm overflow-hidden">
       <!-- Header -->
       <div class="ui-card-header">
-        <div style="width: 50%" class="px-2">{{ $t('colIpAddress') }}</div>
-        <div style="width: 40%" class="px-2">{{ $t('colTag') }}</div>
-        <div style="width: 10%" class="text-center">{{ $t('colAction') }}</div>
+        <div style="width: 50%" class="mrow-head px-2">{{ $t('colIpAddress') }}</div>
+        <div style="width: 40%" class="mrow-head px-2">{{ $t('colTag') }}</div>
+        <div style="width: 10%" class="mrow-head text-center">{{ $t('colAction') }}</div>
       </div>
 
       <!-- List -->
@@ -27,7 +27,7 @@
           :key="index"
           class="d-flex align-items-center gap-1 p-2 hover-bg-subtle transition-colors"
         >
-          <div style="width: 50%" class="px-2">
+          <div style="width: 50%" class="mrow-side px-2">
             <input
               v-if="item.isEditing"
               v-model="item.ip"
@@ -41,7 +41,7 @@
             />
             <span v-else class="text-xs font-monospace ui-text-primary">{{ item.ip }}</span>
           </div>
-          <div style="width: 40%" class="px-2">
+          <div style="width: 40%" class="mrow-side px-2">
             <input
               v-if="item.isEditing"
               v-model="item.tag"
@@ -55,7 +55,7 @@
             />
             <span v-else class="text-xs ui-text-primary">{{ item.tag }}</span>
           </div>
-          <div style="width: 10%" class="d-flex align-items-center justify-content-center gap-1">
+          <div style="width: 10%" class="mrow-actions d-flex align-items-center justify-content-center gap-1">
             <template v-if="item.isEditing">
               <button @click="saveTag(index)" class="ui-button-icon" title="Save">
                 <i class="bi bi-floppy-fill ui-icon-sm"></i>

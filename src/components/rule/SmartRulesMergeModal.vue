@@ -29,9 +29,9 @@
         </div>
         <div class="rounded-lg border border-subtle overflow-hidden shadow-sm">
           <div class="ui-card-header">
-            <div style="width: 30%">{{ $t('lblType') }}</div>
-            <div style="width: 50%">{{ $t('lblPattern') }}</div>
-            <div style="width: 20%">{{ $t('lblProxy') }}</div>
+            <div style="width: 30%" class="mrow-head">{{ $t('lblType') }}</div>
+            <div style="width: 50%" class="mrow-head">{{ $t('lblPattern') }}</div>
+            <div style="width: 20%" class="mrow-head">{{ $t('lblProxy') }}</div>
           </div>
           <div class="overflow-y-auto custom-scrollbar ui-bg-card" style="max-height: 12rem">
             <div
@@ -39,7 +39,7 @@
               :key="idx"
               class="d-flex align-items-center gap-1 px-2 py-2 opacity-70"
             >
-              <div style="width: 30%">
+              <div style="width: 30%" class="mrow-side">
                 <input
                   type="text"
                   class="form-control ui-input ui-input-sm w-100 rounded border py-0 px-2 bg-subtle"
@@ -49,7 +49,7 @@
                   readonly
                 />
               </div>
-              <div style="width: 50%">
+              <div style="width: 50%" class="mrow-main">
                 <input
                   type="text"
                   class="form-control ui-input ui-input-sm w-100 rounded border py-0 px-2 font-monospace bg-subtle"
@@ -57,7 +57,7 @@
                   readonly
                 />
               </div>
-              <div style="width: 20%">
+              <div style="width: 20%" class="mrow-side">
                 <input
                   type="text"
                   class="form-control ui-input ui-input-sm w-100 rounded border py-0 px-2 text-muted bg-subtle"
@@ -92,10 +92,10 @@
         </div>
         <div class="rounded-lg border border-subtle overflow-hidden shadow-sm">
           <div class="ui-card-header">
-            <div style="width: 30%">{{ $t('lblType') }}</div>
-            <div style="width: 42%">{{ $t('lblPattern') }}</div>
-            <div style="width: 20%">{{ $t('lblProxy') }}</div>
-            <div style="width: 8%" class="text-center">{{ $t('lblAction').toUpperCase() }}</div>
+            <div style="width: 30%" class="mrow-head">{{ $t('lblType') }}</div>
+            <div style="width: 42%" class="mrow-head">{{ $t('lblPattern') }}</div>
+            <div style="width: 20%" class="mrow-head">{{ $t('lblProxy') }}</div>
+            <div style="width: 8%" class="mrow-head text-center">{{ $t('lblAction').toUpperCase() }}</div>
           </div>
           <div class="overflow-y-auto custom-scrollbar ui-bg-card" style="max-height: 16rem">
             <RulePreviewRow

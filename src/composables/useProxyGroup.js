@@ -31,7 +31,7 @@ export function useProxyGroup(route, router) {
     }
   })
 
-  const { dragOverIndex, handleDragStart, handleDragOver, handleDrop, handleDragEnd } =
+  const { dragOverIndex, moveItem, handleDragStart, handleDragOver, handleDrop, handleDragEnd } =
     useDragDrop(proxiesRef)
 
   const getProxyName = (id) => {
@@ -125,6 +125,7 @@ export function useProxyGroup(route, router) {
     handleDragOver,
     handleDrop,
     handleDragEnd,
+    moveItem,
     getProxyName,
     getProxyAddress,
     getProxyColor

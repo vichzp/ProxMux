@@ -9,7 +9,7 @@
     @drop="$emit('drop', $event)"
     @dragenter.prevent
   >
-    <div style="width: 4%" class="d-flex justify-content-center">
+    <div style="width: 9%" class="mrow-grip d-flex justify-content-center">
       <i
         class="bi bi-grip-vertical ui-text-tertiary transition-colors ui-icon-sm"
         style="cursor: grab"
@@ -17,6 +17,10 @@
         @dragstart="$emit('dragstart', $event)"
         @dragend="$emit('dragend')"
       ></i>
+      <span class="reorder-btns">
+        <button type="button" class="reorder-btn" :disabled="isFirst" :aria-label="$t('btnMoveUp')" @click="$emit('move', -1)"><i class="bi bi-chevron-up"></i></button>
+        <button type="button" class="reorder-btn" :disabled="isLast" :aria-label="$t('btnMoveDown')" @click="$emit('move', 1)"><i class="bi bi-chevron-down"></i></button>
+      </span>
     </div>
     <div class="flex-1 d-flex align-items-center gap-2">
       <div style="flex: 1; height: 1px; border-top: 1px solid var(--ui-border)"></div>
@@ -43,7 +47,7 @@
       />
       <div style="flex: 1; height: 1px; border-top: 1px solid var(--ui-border)"></div>
     </div>
-    <div style="width: 8%" class="d-flex align-items-center justify-content-around">
+    <div style="width: 8%" class="mrow-actions d-flex align-items-center justify-content-around">
       <button
         @click="$emit('add-rule-below')"
         class="ui-button-icon"
@@ -69,6 +73,8 @@
 import { ref, watch, nextTick } from 'vue'
 
 const props = defineProps({
+  isFirst: Boolean,
+  isLast: Boolean,
   rule: Object,
   dragOver: Boolean,
   isEditing: Boolean,
@@ -76,6 +82,7 @@ const props = defineProps({
 })
 
 defineEmits([
+  'move',
   'dragstart',
   'dragover',
   'drop',
