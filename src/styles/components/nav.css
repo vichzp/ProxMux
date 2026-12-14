@@ -11,7 +11,7 @@
 
 .nav-item-inactive {
   background-color: transparent !important;
-  color: var(--ui-text-secondary) !important; /* slate-500 */
+  color: var(--ui-nav-text) !important;
   border: 0 !important;
 }
 .nav-item-inactive:hover {

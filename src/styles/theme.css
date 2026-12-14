@@ -93,6 +93,7 @@
   --ui-bg-card-header: #f6f8fa;
   --ui-radio-border: #d1d9e0;
   --ui-nav-active-bg: #eff2f5;
+  --ui-nav-text: #25292e; /* sidebar labels: near fg-default for contrast */
   --ui-notification-bg: #25292e;
   --ui-backdrop: #000; /* Modal backdrop */
 
@@ -200,6 +201,7 @@
   --ui-bg-card-header: #151b23;
   --ui-radio-border: #656c76;
   --ui-nav-active-bg: #262c36;
+  --ui-nav-text: #d1d7e0;
   --ui-notification-bg: #151b23;
 
   /* Toasts */
