@@ -8,14 +8,16 @@ export function useProxyHealth() {
   const monitored = ref([])
   const rechecking = ref(false)
 
+  const apply = (res) => {
+    if (!res) return
+    state.value = res.state || {}
+    if ('active' in res) active.value = !!res.active
+    if (res.monitored) monitored.value = res.monitored
+  }
+
   const refresh = async () => {
     try {
-      const res = await chrome.runtime.sendMessage({ type: 'HEALTH_GET' })
-      if (res) {
-        state.value = res.state || {}
-        active.value = !!res.active
-        monitored.value = res.monitored || []
-      }
+      apply(await chrome.runtime.sendMessage({ type: 'HEALTH_GET' }))
     } catch {
       // background not ready
     }
@@ -24,15 +26,14 @@ export function useProxyHealth() {
   const recheck = async () => {
     rechecking.value = true
     try {
-      const res = await chrome.runtime.sendMessage({ type: 'HEALTH_RECHECK' })
-      if (res) state.value = res.state || {}
+      apply(await chrome.runtime.sendMessage({ type: 'HEALTH_RECHECK' }))
     } finally {
       rechecking.value = false
     }
   }
 
   const listener = (msg) => {
-    if (msg && msg.type === 'HEALTH_CHANGED') state.value = msg.state || {}
+    if (msg && msg.type === 'HEALTH_CHANGED') apply(msg)
   }
 
   /** 'up' | 'down' | 'unknown' | 'off' (not health-checked) */

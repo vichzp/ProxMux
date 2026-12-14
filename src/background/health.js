@@ -73,6 +73,7 @@ export function setHealthContext(next) {
     }
   }
   if (pruned) save()
+  broadcast() // monitored set or active profile may have changed
   if (ctx.active) {
     // Members we have never checked (new groups, first run) get a first probe.
     for (const id of monitored) if (!state[id]) probe(id, 'first check')
@@ -80,8 +81,16 @@ export function setHealthContext(next) {
   scheduleAlarm()
 }
 
+function snapshot() {
+  return {
+    state,
+    active: ctx.active,
+    monitored: ctx.config ? [...monitoredProxyIds(ctx.config)] : []
+  }
+}
+
 function broadcast() {
-  chrome.runtime.sendMessage({ type: 'HEALTH_CHANGED', state }).catch(() => {})
+  chrome.runtime.sendMessage({ type: 'HEALTH_CHANGED', ...snapshot() }).catch(() => {})
 }
 
 // Firefox may retry a failed proxy request directly (network.proxy.failover_direct). Record
@@ -254,19 +263,13 @@ chrome.webRequest.onErrorOccurred.addListener(
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === 'HEALTH_GET') {
-    loadHealth().then(() =>
-      sendResponse({
-        state,
-        active: ctx.active,
-        monitored: ctx.config ? [...monitoredProxyIds(ctx.config)] : []
-      })
-    )
+    loadHealth().then(() => sendResponse(snapshot()))
     return true
   }
   if (request.type === 'HEALTH_RECHECK') {
     loadHealth()
       .then(() => probeAll('manual'))
-      .then(() => sendResponse({ state, active: ctx.active }))
+      .then(() => sendResponse(snapshot()))
     return true
   }
 })
