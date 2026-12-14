@@ -17,6 +17,8 @@
   />
 
   <main class="popup-main">
+    <HostAccessBanner />
+    <GroupHealth v-if="currentTab === 'proxy'" :config="config" />
     <ProxyTab
       v-if="currentTab === 'proxy'"
       :activeProfileId="activeProfileId"
@@ -58,6 +60,8 @@ import PopupHeader from '../components/popup/PopupHeader.vue'
 import ProxyTab from '../components/popup/ProxyTab.vue'
 import MonitorTab from '../components/popup/MonitorTab.vue'
 import QuickTab from '../components/popup/QuickTab.vue'
+import GroupHealth from '../components/health/GroupHealth.vue'
+import HostAccessBanner from '../components/health/HostAccessBanner.vue'
 
 const config = ref(null)
 const activeProfileId = ref('direct')

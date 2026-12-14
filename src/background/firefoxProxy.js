@@ -7,6 +7,7 @@
  */
 import { compilePolicy, compileGroup, singleHop, chainForUrl, DIRECT } from '../common/routing/compile'
 import { evaluatePolicy, pacVisibleUrl } from '../common/routing/evaluate'
+import { probeTarget } from '../common/health'
 
 const FAILOVER_TIMEOUT_S = 5
 const DNS_TTL_MS = 60_000
@@ -70,6 +71,15 @@ async function handleRequest(details) {
   // Never hold requests forever if the background failed before its first apply.
   await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, READY_TIMEOUT_MS))])
   const s = state
+
+  // Health-check probe: exactly one proxy, no failover, whatever the active mode.
+  const probeId = probeTarget(details.url)
+  if (probeId) {
+    const proxy = s.proxies && s.proxies[probeId]
+    if (!proxy) return { type: 'http', host: '127.0.0.1', port: 9 }
+    return [toProxyInfo(singleHop({ [probeId]: proxy }, probeId), true, s.credentials || {})]
+  }
+
   switch (s.mode) {
     case 'system':
       return undefined // leave the request to Firefox's own connection settings
@@ -143,6 +153,7 @@ export function applyFirefoxProfile(profile, config, credentials, opts = {}) {
   }
 
   next.credentials = credentials || {}
+  next.proxies = proxies
   state = next
   markReady()
   return supported

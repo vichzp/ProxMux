@@ -72,16 +72,22 @@ export function singleHop(proxies, proxyId, protocol = null) {
 
 /** Failover chain for a group: members in order (missing ones dropped), then the fallback. */
 export function groupChain(group, proxies, rejectConfig, protocol = null, isDown = null) {
-  const chain = []
-  if (Array.isArray(group.proxies)) {
-    for (const pid of group.proxies) {
-      if (isDown && isDown(pid)) continue
+  const members = (skipDown) => {
+    const hops = []
+    for (const pid of Array.isArray(group.proxies) ? group.proxies : []) {
+      if (skipDown && isDown && isDown(pid)) continue
       const hop = singleHop(proxies, pid, protocol)
-      if (hop.type !== 'DIRECT') chain.push(hop)
+      if (hop.type !== 'DIRECT') hops.push(hop)
     }
+    return hops
   }
-  if (group.fallbackEnabled !== false) {
-    const fallbackType = group.fallback ? group.fallback.type : 'direct'
+  const fallbackType =
+    group.fallbackEnabled === false ? 'none' : group.fallback ? group.fallback.type : 'direct'
+  let chain = members(true)
+  // With no fallback ('wait' or disabled) and every member down, keep trying the members
+  // rather than leaving an empty chain, which browsers treat as DIRECT.
+  if (chain.length === 0 && (fallbackType === 'wait' || fallbackType === 'none')) chain = members(false)
+  if (fallbackType !== 'none') {
     if (fallbackType === 'reject') chain.push(rejectHop(rejectConfig))
     else if (fallbackType !== 'wait') chain.push(DIRECT)
   }

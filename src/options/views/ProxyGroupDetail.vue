@@ -126,7 +126,14 @@
                 style="width: 48%"
                 class="text-xs ui-text-secondary font-monospace text-truncate"
               >
-                {{ getProxyAddress(proxyId) }}
+                <span class="d-inline-flex align-items-center gap-2">
+                  <HealthDot
+                    v-if="healthEnabled"
+                    :status="statusOf(proxyId)"
+                    :title="describe(proxyId)"
+                  />
+                  {{ getProxyAddress(proxyId) }}
+                </span>
               </div>
               <div style="width: 8%" class="d-flex align-items-center justify-content-center">
                 <button
@@ -230,6 +237,42 @@
       </div>
     </section>
 
+    <!-- Health Check -->
+    <section>
+      <div class="ui-card-label">
+        <span class="label-text">{{ $t('pgHeaderHealth') }}</span>
+      </div>
+      <div class="ui-card rounded-xl border shadow-sm p-4">
+        <div class="d-flex align-items-center justify-content-between gap-4">
+          <div class="d-flex flex-column">
+            <span class="ui-text-primary text-sm fw-medium mb-1">{{ $t('pgLabelHealth') }}</span>
+            <p class="text-xs ui-text-secondary m-0">{{ $t('pgDescHealth') }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <button
+              v-if="healthEnabled"
+              @click="recheck"
+              :disabled="rechecking"
+              class="px-3 py-1 text-xs font-medium ui-button-secondary rounded-lg d-flex align-items-center gap-2 text-nowrap"
+            >
+              <i class="bi bi-arrow-repeat" :class="{ 'health-spin': rechecking }"></i>
+              {{ $t('healthRecheck') }}
+            </button>
+            <div class="form-check form-switch m-0 d-flex align-items-center">
+              <input
+                class="form-check-input align-self-start"
+                style="cursor: pointer"
+                type="checkbox"
+                role="switch"
+                v-model="healthEnabled"
+                :title="$t('pgLabelHealth')"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Modals -->
     <ProxyRenameModal
       :visible="showRenameModal"
@@ -248,7 +291,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, watch, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { registerUnsavedChangesChecker, unregisterUnsavedChangesChecker } from '../router'
 import { saveProxyGroups } from '../../common/storage'
@@ -258,6 +301,8 @@ import { useProxyGroup } from '../../composables/useProxyGroup'
 
 import ProxyRenameModal from '../../components/proxy/ProxyRenameModal.vue'
 import ProxyDeleteModal from '../../components/proxy/ProxyDeleteModal.vue'
+import HealthDot from '../../components/health/HealthDot.vue'
+import { useProxyHealth } from '../../composables/useProxyHealth'
 import ProxySelect from '../../components/proxy/ProxySelect.vue'
 import BaseDetailView from '../../components/base/BaseDetailView.vue'
 
@@ -285,6 +330,16 @@ const {
   getProxyAddress,
   getProxyColor
 } = useProxyGroup(route, router)
+
+// Health checks are on unless the group opts out (healthCheck: false)
+const healthEnabled = computed({
+  get: () => proxyGroup.value.healthCheck !== false,
+  set: (val) => {
+    if (val) delete proxyGroup.value.healthCheck
+    else proxyGroup.value.healthCheck = false
+  }
+})
+const { statusOf, describe, recheck, rechecking } = useProxyHealth()
 
 const showRenameModal = ref(false)
 const showDeleteModal = ref(false)
@@ -339,3 +394,15 @@ watch(
 )
 </script>
 ```
+
+<style scoped>
+.health-spin {
+  display: inline-block;
+  animation: health-spin 0.9s linear infinite;
+}
+@keyframes health-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+</style>

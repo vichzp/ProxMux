@@ -4,9 +4,10 @@ import { generatePacScriptFromPolicy, generatePacScriptForGroup } from './pac'
  * Generate Chrome Proxy Config object for a given profile.
  * @param {object} profile - The profile object (proxy, pac, or policy).
  * @param {object} config - The full configuration object (needed for resolving references).
+ * @param {object} [opts] - { isDown?: (proxyId) => boolean, probes?: [{proxyId, hop}] } for health-checked groups
  * @returns {object|null} - The proxy config object compatible with chrome.proxy.settings, or null if invalid.
  */
-export function createProxyConfig(profile, config) {
+export function createProxyConfig(profile, config, opts = {}) {
   if (!profile) return null
 
   const proxyConfig = {}
@@ -64,7 +65,9 @@ export function createProxyConfig(profile, config) {
       config.reject,
       profile.tempRules,
       config.rulePriority,
-      config.proxyGroups || {}
+      config.proxyGroups || {},
+      opts.isDown || null,
+      opts.probes || null
     )
     proxyConfig.mode = 'pac_script'
     proxyConfig.pacScript = {
@@ -72,7 +75,13 @@ export function createProxyConfig(profile, config) {
     }
   } else if (profile.type === 'group') {
     // Proxy Group (Failover)
-    const pacScriptData = generatePacScriptForGroup(profile, config.proxies || {}, config.reject)
+    const pacScriptData = generatePacScriptForGroup(
+      profile,
+      config.proxies || {},
+      config.reject,
+      opts.isDown || null,
+      opts.probes || null
+    )
     proxyConfig.mode = 'pac_script'
     proxyConfig.pacScript = {
       data: pacScriptData
@@ -86,84 +95,27 @@ export function createProxyConfig(profile, config) {
 }
 
 /**
- * Collect authentication credentials for a profile and its dependencies.
- * @param {object} profile - The profile object.
+ * Collect authentication credentials for a profile and everything it can route through.
+ *
+ * Every configured proxy with credentials is included, not just those a policy names directly:
+ * group members (including members reached through a policy rule), temporary rules and
+ * health-check probes all need them, and the browser only uses an entry when that exact
+ * proxy challenges.
+ * @param {object} profile - The active profile object.
  * @param {object} config - The full configuration object.
  * @returns {object} - Map of "host:port" -> { username, password }
  */
 export function collectProxyCredentials(profile, config) {
   const proxyAuthMap = {}
-  if (!profile) return proxyAuthMap
-
-  // Improve type detection (same as above, maybe export helper?)
-  let profileType = profile.type || 'unknown'
-  if (profileType === 'unknown') {
-    if (profile.url !== undefined && !profile.rules) {
-      profileType = 'pac'
-    } else if (profile.rules || profile.defaultProfileId) {
-      profileType = 'policy'
-    }
-  }
-
-  if (profile.type === 'server' && profile.auth && profile.auth.username) {
-    // Single proxy server
-    const key = `${profile.host}:${profile.port}`
-    proxyAuthMap[key] = {
-      username: profile.auth.username,
-      password: profile.auth.password || ''
-    }
-  } else if (profileType === 'policy') {
-    // Auto policy - collect credentials from all referenced proxies
-
-    // Add default proxy credentials
-    if (
-      profile.defaultProfileId &&
-      config &&
-      config.proxies &&
-      config.proxies[profile.defaultProfileId]
-    ) {
-      const defaultProxy = config.proxies[profile.defaultProfileId]
-      if (defaultProxy && defaultProxy.auth && defaultProxy.auth.username) {
-        const key = `${defaultProxy.host}:${defaultProxy.port}`
-        proxyAuthMap[key] = {
-          username: defaultProxy.auth.username,
-          password: defaultProxy.auth.password || ''
-        }
+  const add = (proxy) => {
+    if (proxy && proxy.auth && proxy.auth.username && proxy.host && proxy.port) {
+      proxyAuthMap[`${proxy.host}:${proxy.port}`] = {
+        username: proxy.auth.username,
+        password: proxy.auth.password || ''
       }
     }
-
-    // Add credentials from proxies referenced in rules
-    if (profile.rules && Array.isArray(profile.rules)) {
-      profile.rules.forEach((rule) => {
-        if (rule && rule.proxyId && config && config.proxies && config.proxies[rule.proxyId]) {
-          const proxy = config.proxies[rule.proxyId]
-          if (proxy && proxy.auth && proxy.auth.username) {
-            const key = `${proxy.host}:${proxy.port}`
-            proxyAuthMap[key] = {
-              username: proxy.auth.username,
-              password: proxy.auth.password || ''
-            }
-          }
-        }
-      })
-    }
-  } else if (profileType === 'group') {
-    // Proxy Group - collect all proxies in group
-    if (profile.proxies && Array.isArray(profile.proxies)) {
-      profile.proxies.forEach((pid) => {
-        if (config && config.proxies && config.proxies[pid]) {
-          const proxy = config.proxies[pid]
-          if (proxy && proxy.auth && proxy.auth.username) {
-            const key = `${proxy.host}:${proxy.port}`
-            proxyAuthMap[key] = {
-              username: proxy.auth.username,
-              password: proxy.auth.password || ''
-            }
-          }
-        }
-      })
-    }
   }
-
+  if (profile && profile.type === 'server') add(profile)
+  Object.values((config && config.proxies) || {}).forEach(add)
   return proxyAuthMap
 }

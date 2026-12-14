@@ -547,5 +547,22 @@
   "msgUpdateSuccess": { "message": "Updated successfully" },
   "msgNoChanges": { "message": "No changes" },
   "msgPending": { "message": "Pending..." },
-  "lblUpdating": { "message": "Updating" }
+  "lblUpdating": { "message": "Updating" },
+  "healthHeading": {"message": "Group health"},
+  "healthRecheck": {"message": "Recheck"},
+  "healthOff": {"message": "Health checks are off for this proxy's groups"},
+  "healthUnknown": {"message": "Not checked yet"},
+  "healthUpDetail": {"message": "Reachable ($LATENCY$ ms, checked $WHEN$)", "placeholders": {"latency": {"content": "$1"}, "when": {"content": "$2"}}},
+  "healthDownDetail": {"message": "Unreachable: $ERROR$ (checked $WHEN$); skipped until it answers again", "placeholders": {"error": {"content": "$1"}, "when": {"content": "$2"}}},
+  "healthInactive": {"message": "Health checks run while a policy or group is active"},
+  "pgHeaderHealth": {"message": "Health Check"},
+  "pgLabelHealth": {"message": "Skip unreachable proxies"},
+  "pgDescHealth": {"message": "Probe each member and leave out the ones that do not answer, for example a proxy only reachable over a VPN."},
+  "lblReprobeDown": {"message": "Recheck Unreachable Proxies"},
+  "descReprobeDown": {"message": "When to try proxies again after a health check found them unreachable."},
+  "optReprobeTimer": {"message": "Automatically"},
+  "optReprobeExhausted": {"message": "When a group runs out"},
+  "hostAccessTitle": {"message": "ProxMux can't route traffic yet"},
+  "hostAccessDesc": {"message": "Firefox needs you to allow access to all sites before ProxMux can proxy requests."},
+  "hostAccessGrant": {"message": "Allow access"}
 }

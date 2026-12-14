@@ -11,6 +11,7 @@
 
       <!-- Main Content -->
       <main class="flex-1 d-flex flex-column ui-bg-card transition-colors" style="min-width: 0">
+        <HostAccessBanner />
         <router-view></router-view>
       </main>
     </div>
@@ -20,6 +21,7 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import Sidebar from '../components/layout/AppSidebar.vue'
+import HostAccessBanner from '../components/health/HostAccessBanner.vue'
 import { loadConfig } from '../common/storage'
 
 // Theme management

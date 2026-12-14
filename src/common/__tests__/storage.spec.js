@@ -291,3 +291,22 @@ describe('storage', () => {
     })
   })
 })
+
+describe('splitForSyncStorage', async () => {
+  const { splitForSyncStorage } = await import('../storage/sync')
+  const fits = (chunk) => new TextEncoder().encode(JSON.stringify(chunk)).length <= 8192 - 64
+
+  it('keeps every chunk within the per-item quota, even with escapes and non-ASCII text', () => {
+    const cfg = JSON.stringify({
+      rules: Array.from({ length: 400 }, (_, i) => ({ pattern: `"q\\\\${i}".example`, label: '代理规则测试' }))
+    })
+    const chunks = splitForSyncStorage(cfg)
+    expect(chunks.length).toBeGreaterThan(1)
+    expect(chunks.every(fits)).toBe(true)
+    expect(chunks.join('')).toBe(cfg)
+  })
+
+  it('returns one chunk for small payloads', () => {
+    expect(splitForSyncStorage('{"a":1}')).toEqual(['{"a":1}'])
+  })
+})
