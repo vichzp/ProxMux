@@ -592,5 +592,8 @@
   "msgSyncTestLocked": {
     "message": "Connected. Found v$VERSION$, encrypted with a different passphrase.",
     "placeholders": {"version": {"content": "$1"}}
-  }
+  },
+  "navMenu": { "message": "Menu" },
+  "btnMoveUp": { "message": "Move up" },
+  "btnMoveDown": { "message": "Move down" }
 }

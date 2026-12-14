@@ -307,3 +307,28 @@ body {
   border-radius: 6px !important;
   max-width: none !important;
 }
+
+/* Phones (Firefox, Edge and Vivaldi for Android open the popup as a full page):
+   fill the screen and keep every row at least 40 px tall for thumbs. */
+@media (hover: none) and (pointer: coarse) {
+  #app {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .profile-item,
+  .quick-item,
+  .monitor-item {
+    min-height: 40px;
+  }
+  .tab-btn,
+  .header-actions button,
+  .header-actions .btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  /* Touch leaves :hover stuck on the last tapped row */
+  .profile-item:hover:not(.active) {
+    background: transparent;
+  }
+}

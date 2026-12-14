@@ -49,8 +49,20 @@ export function useDragDrop(rulesRef, onDropCallback = null) {
     dragOverIndex.value = null
   }
 
+  // Move one step up (-1) or down (+1); the touch-friendly alternative to dragging
+  const moveItem = (index, delta) => {
+    const target = index + delta
+    const list = rulesRef.value
+    if (target < 0 || target >= list.length) return
+    const next = [...list]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    rulesRef.value = next
+    if (onDropCallback) onDropCallback()
+  }
+
   return {
     dragOverIndex,
+    moveItem,
     handleDragStart,
     handleDragOver,
     handleDrop,

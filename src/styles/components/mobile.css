@@ -1,0 +1,247 @@
+/* -------------------------------------------------------------------------- */
+/* Phone and narrow-window layout (below Bootstrap's md breakpoint, 768 px)    */
+/* -------------------------------------------------------------------------- */
+
+/* Up/down reorder arrows next to the drag handle: compact on desktop, thumb-sized on
+   phones and touch screens (iPad included), where dragging is unreliable */
+.reorder-btns {
+  display: inline-flex;
+}
+.reorder-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ui-text-secondary);
+  min-width: 22px;
+  min-height: 22px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+.reorder-btn:disabled {
+  opacity: 0.3;
+}
+.reorder-btn:not(:disabled):active {
+  background: var(--ui-bg-active);
+}
+.reorder-btn:not(:disabled):hover {
+  background: var(--ui-bg-hover);
+  color: var(--ui-text-primary);
+}
+/* Tablets keep the desktop table, so a bit bigger but still fitting the handle column */
+@media (hover: none) and (pointer: coarse) {
+  .reorder-btn {
+    min-width: 26px;
+    min-height: 32px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 767.98px) {
+  .reorder-btn {
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 14px;
+  }
+}
+
+/* Drawer pieces are inert on wide screens */
+.nav-backdrop,
+.nav-toggle {
+  display: none;
+}
+.nav-toggle {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+@media (max-width: 767.98px) {
+  /* The desktop layout enforces a 1200 px page; phones get their own layout instead */
+  html body {
+    min-width: 0;
+  }
+
+  /* Edge-to-edge frame */
+  .app-shell {
+    padding: 0 !important;
+  }
+  .app-frame {
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Slide-over sidebar */
+  .nav-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    width: min(18rem, 85vw);
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: none;
+  }
+  .nav-drawer.open {
+    transform: translateX(0);
+    box-shadow: 0 0 2rem rgba(0, 0, 0, 0.35);
+  }
+  .nav-drawer > aside {
+    width: 100% !important;
+  }
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1039;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .nav-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Detail page header and body */
+  .detail-header {
+    height: auto !important;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem !important;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    position: sticky;
+    top: 0;
+  }
+  .detail-header h1 {
+    font-size: 1.1rem;
+    max-width: 55vw !important;
+  }
+  .detail-actions {
+    gap: 0.5rem !important;
+    flex-wrap: wrap;
+  }
+  .nav-toggle {
+    font-size: 1.5rem;
+    line-height: 1;
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .detail-body {
+    padding: 0.75rem 0.75rem 2rem !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .nav-toggle i {
+    font-size: 1.5rem;
+  }
+
+  /* Settings rows: label and control side by side when they fit, stacked when not */
+  .ui-card > .d-flex.justify-content-between {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    min-height: 40px;
+  }
+  .ui-card > .d-flex.justify-content-between > :first-child {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .ui-card > .d-flex.justify-content-between > .d-flex.gap-2 {
+    flex-wrap: wrap;
+  }
+
+  /* Tables become cards: header hidden, each row wraps to two lines.
+     Line 1: grip, toggle, side cells, actions. Line 2: the main cell (pattern, address). */
+  .ui-card-header:has(> .mrow-head),
+  .mrow-hide {
+    display: none !important;
+  }
+  .ui-card-footer:has(> .mrow-side) {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  :has(> .mrow-main),
+  :has(> .mrow-side) {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+    border-bottom: 1px solid var(--ui-border);
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+  /* Zero-height full-width item that forces the side cells onto line 2 */
+  :has(> .mrow-main):has(> .mrow-side)::after {
+    content: '';
+    order: 5;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .mrow-grip,
+  .mrow-toggle,
+  .mrow-actions {
+    width: auto !important;
+    flex: 0 0 auto;
+    min-width: 28px;
+    min-height: 32px;
+    align-items: center;
+  }
+  .mrow-grip,
+  .mrow-toggle,
+  .mrow-actions {
+    display: flex;
+    justify-content: center;
+  }
+  .mrow-actions {
+    gap: 0.25rem;
+  }
+  .mrow-actions .ui-button-icon {
+    min-width: 32px;
+    min-height: 32px;
+  }
+  /* Line 1: grip, toggle, main cell. Line 2: the side cells, then the actions.
+     Rows without side cells (dividers) keep their actions on line 1. */
+  .mrow-main {
+    width: auto !important;
+    flex: 1 1 0;
+    min-width: 0;
+    order: 2;
+  }
+  .mrow-actions {
+    order: 3;
+  }
+  :has(> .mrow-side) > .mrow-actions {
+    order: 11;
+  }
+  .mrow-side {
+    width: auto !important;
+    flex: 1 1 0;
+    min-width: 0;
+    order: 10;
+  }
+
+  /* Dialogs fill the screen */
+  .base-modal-overlay {
+    padding: 0 !important;
+    align-items: stretch !important;
+  }
+  .base-modal {
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+  }
+  .base-modal-footer {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem !important;
+  }
+  .base-modal [style*='grid-template-columns: 1fr 1fr'] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
