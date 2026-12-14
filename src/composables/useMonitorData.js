@@ -112,6 +112,15 @@ export function useMonitorData(historyLimit, matchFn) {
     request.wholeProfile = !!wholeProfile
     request.domain = getHostname(request.url)
 
+    const early = earlyUpdates.get(request.id)
+    if (early) {
+      earlyUpdates.delete(request.id)
+      Object.assign(request, early)
+      if (request.startTime && request.endTime && !request.duration) {
+        request.duration = Math.round(request.endTime - request.startTime)
+      }
+    }
+
     requests.value.push(request)
 
     const existingTab = tabs.value[request.tabId]
@@ -133,8 +142,17 @@ export function useMonitorData(historyLimit, matchFn) {
     scheduleSave()
   }
 
+  // addRequest awaits a tab lookup before it stores the request, so a fast (often cached)
+  // request can complete before it is listed. Hold such updates until it arrives.
+  const earlyUpdates = new Map()
+
   function updateRequest(requestId, updates) {
     const index = requests.value.findIndex((r) => r.id === requestId)
+    if (index === -1) {
+      earlyUpdates.set(requestId, { ...(earlyUpdates.get(requestId) || {}), ...updates })
+      if (earlyUpdates.size > 500) earlyUpdates.delete(earlyUpdates.keys().next().value)
+      return
+    }
     if (index !== -1) {
       const req = requests.value[index]
       const newRequest = { ...req, ...updates }

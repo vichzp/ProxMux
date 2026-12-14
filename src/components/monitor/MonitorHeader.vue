@@ -12,6 +12,18 @@
       <span class="fw-bold fs-4 ui-text-primary">ProxMux</span>
     </div>
 
+    <!-- In the side panel: open the full monitor page -->
+    <button
+      v-if="inPanel"
+      type="button"
+      class="monitor-expand ui-button-icon ms-auto"
+      :title="$t('tipOpenFullMonitor')"
+      :aria-label="$t('tipOpenFullMonitor')"
+      @click="openFull"
+    >
+      <i class="bi bi-arrows-angle-expand"></i>
+    </button>
+
     <div class="monitor-header-tools d-flex align-items-center gap-3">
       <!-- History Limit -->
       <div class="d-flex align-items-center gap-2">
@@ -57,4 +69,7 @@ defineProps({
 })
 
 defineEmits(['update:historyLimit', 'update:searchQuery'])
+
+const inPanel = new URLSearchParams(location.search).has('panel')
+const openFull = () => chrome.tabs.create({ url: chrome.runtime.getURL('src/monitor/index.html') })
 </script>
