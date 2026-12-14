@@ -201,3 +201,13 @@ input[type='color'].border-0::-webkit-color-swatch {
 .form-range:active::-webkit-slider-thumb {
   background-color: var(--bs-primary-hover) !important;
 }
+
+/* Switches and checkboxes follow the theme accent */
+.form-check-input:checked {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+.form-check-input:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 3px var(--ui-bg-selected);
+}

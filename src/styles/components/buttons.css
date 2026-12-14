@@ -3,9 +3,9 @@
 /* -------------------------------------------------------------------------- */
 
 .ui-button-primary {
-  background-color: var(--bs-primary) !important;
+  background-color: var(--ui-btn-primary-bg, var(--bs-primary)) !important;
   border: none !important;
-  color: var(--ui-text-inverse) !important;
+  color: var(--ui-btn-primary-text, var(--ui-text-inverse)) !important;
   height: 32px !important;
   display: flex !important;
   align-items: center !important;
@@ -13,7 +13,7 @@
   padding: 0 12px !important;
 }
 .ui-button-primary:hover {
-  background-color: var(--bs-primary-hover) !important; /* Darker Blue */
+  background-color: var(--ui-btn-primary-hover, var(--bs-primary-hover)) !important;
 }
 .ui-button-primary:disabled {
   background-color: var(--ui-border-subtle) !important; /* slate-200 */
@@ -44,9 +44,10 @@
 }
 
 .ui-button-danger {
-  background-color: var(--ui-danger) !important; /* red-600 */
-  border: none !important;
-  color: var(--ui-text-inverse) !important;
+  /* GitHub style: quiet until hovered, then filled red */
+  background-color: var(--ui-bg-subtle) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-danger-text) !important;
   height: 32px !important;
   display: flex !important;
   align-items: center !important;
@@ -54,7 +55,9 @@
   padding: 0 12px !important;
 }
 .ui-button-danger:hover {
-  background-color: var(--ui-danger-hover) !important; /* red-700 */
+  background-color: var(--ui-danger-hover) !important;
+  border-color: var(--ui-danger-hover) !important;
+  color: #ffffff !important;
 }
 .ui-button-danger:disabled {
   background-color: var(--ui-danger-bg) !important; /* red-100 */

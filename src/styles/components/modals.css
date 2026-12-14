@@ -64,7 +64,7 @@
   width: 13px;
   height: 13px;
   border: 2px solid var(--ui-border-subtle);
-  border-top-color: var(--ui-primary, #137fec);
+  border-top-color: var(--bs-primary);
   border-radius: 50%;
   animation: pa-spin 0.8s linear infinite;
   flex-shrink: 0;
@@ -75,7 +75,7 @@
   width: 10px;
   height: 10px;
   border: 1.5px solid var(--ui-border-subtle);
-  border-top-color: var(--ui-primary, #137fec);
+  border-top-color: var(--bs-primary);
   border-radius: 50%;
   animation: pa-spin 0.8s linear infinite;
   flex-shrink: 0;

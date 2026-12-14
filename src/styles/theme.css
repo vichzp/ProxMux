@@ -1,59 +1,59 @@
 /* -------------------------------------------------------------------------- */
-/* Theme Variables (Light Mode Default)                                       */
+/* Theme Variables (Light Mode Default), after GitHub's Primer palette        */
 /* -------------------------------------------------------------------------- */
 
 :root {
   /* Brand Colors */
-  --bs-primary: #137fec;
-  --bs-primary-rgb: 19, 127, 236;
-  --bs-primary-hover: #1170cf;
-  --bs-primary-subtle: #e0f2fe; /* e.g. cyan-100/blue-100 equivalent */
-  --bs-primary-border-subtle: #bae6fd;
-  --ui-bg-selected: rgba(19, 127, 236, 0.08); /* Light subtle blue */
+  --bs-primary: #0969da;
+  --bs-primary-rgb: 9, 105, 218;
+  --bs-primary-hover: #0550ae;
+  --bs-primary-subtle: #ddf4ff;
+  --bs-primary-border-subtle: #54aeff66;
+  --ui-bg-selected: rgba(9, 105, 218, 0.08);
   --ui-border-selected: var(--bs-primary);
+  /* Primary action buttons, green as on GitHub */
+  --ui-btn-primary-bg: #1f883d;
+  --ui-btn-primary-hover: #1c8139;
+  --ui-btn-primary-text: #ffffff;
 
   /* Base Colors */
-  --bs-body-bg: #f3f4f6; /* bg-background-light */
-  --bs-body-color: #0f172a; /* slate-900 */
+  --bs-body-bg: #f6f8fa;
+  --bs-body-color: #1f2328;
 
   /* Semantic Backgrounds */
   --ui-bg-card: #ffffff;
-  --ui-bg-default: #f3f4f6; /* bg-background-light */
-  --ui-bg-subtle: #f8fafc; /* slate-50 */
-  --ui-bg-hover: #f1f5f9; /* slate-100 */
-  --ui-bg-active: #e2e8f0; /* slate-200 */
+  --ui-bg-default: #f6f8fa;
+  --ui-bg-subtle: #f6f8fa;
+  --ui-bg-hover: #eff2f5;
+  --ui-bg-active: #e6eaef;
 
   /* Semantic Text */
-  --ui-text-primary: #0f172a; /* slate-900 */
-  --ui-text-secondary: #64748b; /* slate-500 */
-  --ui-text-tertiary: #94a3b8; /* slate-400 */
+  --ui-text-primary: #1f2328;
+  --ui-text-secondary: #59636e;
+  --ui-text-tertiary: #818b98;
   --ui-text-inverse: #ffffff;
-
-  /* Borders */
-  --ui-border: #cbd5e1; /* slate-300 */
-  --ui-border-subtle: #e2e8f0; /* slate-200 */
-  --ui-border-light: #f1f5f9; /* slate-100 */
+  --ui-border: #d1d9e0;
+  --ui-border-subtle: #d8dee4;
+  --ui-border-light: #eff2f5;
 
   /* Status Colors */
-  --ui-success: #10b981;
-  --ui-success-bg: #dcfce7;
-  --ui-success-border: #bbf7d0;
+  --ui-success: #1a7f37;
+  --ui-success-bg: #dafbe1;
+  --ui-success-border: #4ac26b66;
 
-  --ui-danger: #ef4444; /* or red-600 #dc2626? */
-  --ui-danger-hover: #b91c1c;
-  --ui-danger-bg: #fee2e2;
-  --ui-danger-border: #fecaca;
-  --ui-danger-text: #dc2626;
+  --ui-danger: #cf222e;
+  --ui-danger-hover: #a40e26;
+  --ui-danger-bg: #ffebe9;
+  --ui-danger-border: #ff818266;
+  --ui-danger-text: #d1242f;
 
-  --ui-warning: #f59e0b;
-  --ui-warning-bg: #fef3c7; /* amber-100 (approx) */
-  --ui-warning-border: #fde68a;
+  --ui-warning: #bf8700;
+  --ui-warning-bg: #fff8c5;
+  --ui-warning-border: #d4a72c66;
 
-  --ui-info: #3b82f6;
-  --ui-info-bg: #e0f2fe;
-  --ui-info-border: #bae6fd;
-
-  /* Typography */
+  --ui-info: #0969da;
+  --ui-info-bg: #ddf4ff;
+  --ui-info-border: #54aeff66;
   --font-xs: 12px;
   --font-sm: 12px;
   --font-base: 16px;
@@ -68,34 +68,32 @@
   --font-weight-bold: 700;
 
   /* Palette (Icon Colors) */
-  --ui-icon-blue-bg: #eff6ff;
-  --ui-icon-blue-text: #2563eb;
-  --ui-icon-indigo-bg: #eef2ff;
-  --ui-icon-indigo-text: #4f46e5;
-  --ui-icon-green-bg: #f0fdf4;
-  --ui-icon-green-text: #16a34a;
-  --ui-icon-purple-bg: #faf5ff;
-  --ui-icon-purple-text: #9333ea;
-  --ui-icon-orange-bg: #fff7ed;
-  --ui-icon-orange-text: #ea580c;
-  --ui-icon-red-bg: #fef2f2;
-  --ui-icon-red-text: #dc2626;
-  --ui-icon-teal-bg: #f0fdfa;
-  --ui-icon-teal-text: #0d9488;
-  --ui-icon-pink-bg: #fdf2f8;
-  --ui-icon-pink-text: #db2777;
-  --ui-icon-gray-bg: #f9fafb;
-  --ui-icon-gray-text: #4b5563;
-
-  /* Additional Slate Colors */
+  --ui-icon-blue-bg: #ddf4ff;
+  --ui-icon-blue-text: #0969da;
+  --ui-icon-indigo-bg: #f3f0ff;
+  --ui-icon-indigo-text: #6639ba;
+  --ui-icon-green-bg: #dafbe1;
+  --ui-icon-green-text: #1a7f37;
+  --ui-icon-purple-bg: #fbefff;
+  --ui-icon-purple-text: #8250df;
+  --ui-icon-orange-bg: #fff1e5;
+  --ui-icon-orange-text: #bc4c00;
+  --ui-icon-red-bg: #ffebe9;
+  --ui-icon-red-text: #cf222e;
+  --ui-icon-teal-bg: #d8f8f3;
+  --ui-icon-teal-text: #1b7c83;
+  --ui-icon-pink-bg: #ffeff7;
+  --ui-icon-pink-text: #bf3989;
+  --ui-icon-gray-bg: #f6f8fa;
+  --ui-icon-gray-text: #59636e;
   --color-slate-600: #475569;
   --color-slate-700: #334155;
 
   /* Component Specific */
-  --ui-bg-card-header: #f8fafc; /* Slightly different from card body */
-  --ui-radio-border: #cbd5e1; /* Radio button border */
-  --ui-nav-active-bg: #e0f2fe; /* Navigation active background (light blue) */
-  --ui-notification-bg: #1e293b; /* Notification background (dark slate) */
+  --ui-bg-card-header: #f6f8fa;
+  --ui-radio-border: #d1d9e0;
+  --ui-nav-active-bg: #eff2f5;
+  --ui-notification-bg: #25292e;
   --ui-backdrop: #000; /* Modal backdrop */
 
   /* Toasts */
@@ -104,9 +102,9 @@
   --ui-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 
   /* Simple Badge Toasts (transient feedback) */
-  --ui-toast-simple-bg: #1e293b;
+  --ui-toast-simple-bg: #25292e;
   --ui-toast-simple-text: #ffffff;
-  --ui-toast-simple-success-bg: #10b981;
+  --ui-toast-simple-success-bg: #1f883d;
   --ui-toast-simple-success-text: #ffffff;
 
   /* Cursors */
@@ -156,69 +154,60 @@
 
 :root.dark {
   /* Brand Colors */
-  --bs-primary: #3b9eff;
-  --bs-primary-rgb: 59, 158, 255;
-  --bs-primary-hover: #5aadff;
-  --bs-primary-subtle: #1e3a5f;
-  --bs-primary-border-subtle: #2c5282;
-  --ui-bg-selected: rgba(59, 158, 255, 0.15); /* Dark subtle blue */
+  --bs-primary: #4493f8;
+  --bs-primary-rgb: 68, 147, 248;
+  --bs-primary-hover: #58a6ff;
+  --bs-primary-subtle: #388bfd1a;
+  --bs-primary-border-subtle: #388bfd66;
+  --ui-bg-selected: rgba(56, 139, 253, 0.15);
   --ui-border-selected: var(--bs-primary);
+  --ui-btn-primary-bg: #238636;
+  --ui-btn-primary-hover: #29903b;
+  --ui-btn-primary-text: #ffffff;
 
   /* Base Colors */
-  --bs-body-bg: #0f172a;
-  --bs-body-color: #f1f5f9;
+  --bs-body-bg: #0d1117;
+  --bs-body-color: #f0f6fc;
+  --ui-bg-card: #0d1117;
+  --ui-bg-default: #010409;
+  --ui-bg-subtle: #151b23;
+  --ui-bg-hover: #151b23;
+  --ui-bg-active: #262c36;
+  --ui-text-primary: #f0f6fc;
+  --ui-text-secondary: #9198a1;
+  --ui-text-tertiary: #656c76;
+  --ui-text-inverse: #0d1117;
+  --ui-border: #3d444d;
+  --ui-border-subtle: #30363d;
+  --ui-border-light: #21262d;
+  --ui-success: #3fb950;
+  --ui-success-bg: #2ea04326;
+  --ui-success-border: #2ea04366;
 
-  /* Semantic Backgrounds */
-  --ui-bg-card: #1e293b;
-  --ui-bg-default: #0f172a;
-  --ui-bg-subtle: #1e293b;
-  --ui-bg-hover: #334155;
-  --ui-bg-active: #475569;
+  --ui-danger: #f85149;
+  --ui-danger-hover: #da3633;
+  --ui-danger-bg: #f851491a;
+  --ui-danger-border: #f8514966;
+  --ui-danger-text: #ff7b72;
 
-  /* Semantic Text */
-  --ui-text-primary: #f1f5f9;
-  --ui-text-secondary: #94a3b8;
-  --ui-text-tertiary: #64748b;
-  --ui-text-inverse: #0f172a;
+  --ui-warning: #d29922;
+  --ui-warning-bg: #bb800926;
+  --ui-warning-border: #bb800966;
 
-  /* Borders */
-  --ui-border: #475569;
-  --ui-border-subtle: #334155;
-  --ui-border-light: #1e293b;
-
-  /* Status Colors */
-  --ui-success: #34d399;
-  --ui-success-bg: #064e3b;
-  --ui-success-border: #047857;
-
-  --ui-danger: #f87171;
-  --ui-danger-hover: #ef4444;
-  --ui-danger-bg: #450a0a;
-  --ui-danger-border: #7f1d1d;
-  --ui-danger-text: #fca5a5;
-
-  --ui-warning: #fbbf24;
-  --ui-warning-bg: #451a03;
-  --ui-warning-border: #78350f;
-
-  --ui-info: #60a5fa;
-  --ui-info-bg: #172554;
-  --ui-info-border: #1e3a8a;
-
-  /* Component Specific */
-  --ui-bg-card-header: #475569; /* Distinct from card body in dark mode */
-  --ui-radio-border: #64748b; /* More visible radio border in dark */
-  --ui-nav-active-bg: #1e3a5f; /* Navigation active background (dark blue) */
-  --ui-notification-bg: #1e293b; /* Notification background (dark slate) */
+  --ui-info: #4493f8;
+  --ui-info-bg: #388bfd1a;
+  --ui-info-border: #388bfd66;
+  --ui-bg-card-header: #151b23;
+  --ui-radio-border: #656c76;
+  --ui-nav-active-bg: #262c36;
+  --ui-notification-bg: #151b23;
 
   /* Toasts */
-  --ui-toast-bg: rgba(30, 41, 59, 0.85);
-
-  /* Simple Badge Toasts (Dark Mode: Light background for high contrast) */
-  --ui-toast-simple-bg: #f1f5f9;
-  --ui-toast-simple-text: #0f172a;
-  --ui-toast-simple-success-bg: #34d399; /* Vibrant emerald */
-  --ui-toast-simple-success-text: #064e3b;
+  --ui-toast-bg: rgba(21, 27, 35, 0.9);
+  --ui-toast-simple-bg: #f0f6fc;
+  --ui-toast-simple-text: #0d1117;
+  --ui-toast-simple-success-bg: #238636;
+  --ui-toast-simple-success-text: #ffffff;
 }
 
 /* Additional Utilities */
