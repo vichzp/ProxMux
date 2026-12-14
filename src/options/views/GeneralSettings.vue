@@ -204,7 +204,7 @@
                 </div>
               </div>
               <a
-                href="https://github.com/oasis-proxy/oasis"
+                href="https://github.com/vichzp/ProxMux"
                 target="_blank"
                 class="d-flex align-items-center gap-2 text-xs no-underline ui-text-secondary transition-colors hover:text-body"
               >
@@ -223,7 +223,7 @@
                 </div>
               </div>
               <a
-                href="https://github.com/oasis-proxy/oasis/wiki"
+                href="https://github.com/vichzp/ProxMux/tree/main/docs"
                 target="_blank"
                 class="d-flex align-items-center gap-2 text-xs no-underline ui-text-secondary transition-colors hover:text-body"
               >
@@ -242,7 +242,7 @@
                 </div>
               </div>
               <a
-                href="https://github.com/oasis-proxy/oasis/wiki/Changelog"
+                href="https://github.com/vichzp/ProxMux/releases"
                 target="_blank"
                 class="d-flex align-items-center gap-2 text-xs no-underline ui-text-secondary transition-colors hover:text-body"
               >

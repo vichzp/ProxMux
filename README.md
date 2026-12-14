@@ -1,35 +1,58 @@
-# Oasis - Smart Browser Proxy Manager
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/proxmux-logo-dark.svg">
+    <img src="docs/brand/proxmux-logo-light.svg" alt="ProxMux" height="96">
+  </picture>
+</p>
 
-[English] | [**中文版**](README_zh.md)
+# ProxMux
 
-Oasis is a modern, high-performance browser extension designed to give you complete control over your network traffic with advanced routing, monitoring, and synchronization features.
+A rule-based proxy router for Chromium browsers and Firefox, on desktop and mobile.
+
+ProxMux sends each request through the right proxy based on your rules. It is gaining proxy groups that skip members you can't reach right now, such as a SOCKS proxy that only answers while you're on WireGuard, Tailscale or a VPN. It is a fork of [Oasis](https://github.com/oasis-proxy/oasis) and is licensed under GPL-3.0, like the original.
+
+## Roadmap
+
+| Area | What it adds | Status |
+| --- | --- | --- |
+| Firefox | Firefox desktop and Android builds, routing through `proxy.onRequest` and sharing one rule compiler with the Chromium PAC output | In progress ([#2](https://github.com/vichzp/ProxMux/pull/2)) |
+| Health-checked groups | Probes each group member and drops unreachable ones from the failover chain until they recover | Planned |
+| WebDAV and S3 sync | Syncs settings to your own WebDAV server or S3 bucket, encrypted client-side | Planned |
+| Mobile-friendly settings | Layouts for the settings and popup that work on phones (Firefox, Edge and Vivaldi for Android) | Planned |
+
+## Browsers
+
+| Browser | Status |
+| --- | --- |
+| Chrome, Edge and other Chromium browsers (desktop) | Supported |
+| Firefox (desktop) | In progress |
+| Firefox for Android | In progress, not yet tested on a device |
+| Edge and Vivaldi for Android | Untested; depends on their support for `chrome.proxy` |
+
+## Building
+
+```sh
+npm ci
+npm test -- --run          # unit tests
+npm run build              # Chromium build in dist/
+```
 
 ---
 
-## Store Release
-
-Oasis is now published in the Microsoft Edge Add-ons Store and the Chrome Web Store.
-
-[![Supported Browsers](https://img.shields.io/badge/Supported%20Browsers-Chrome%20%7C%20Edge-orange?style=flat)]()
-
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/oasis-proxy/oasis)](https://github.com/oasis-proxy/oasis/releases) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/acclmfofilomofphlgfbkhheoakkannc)](https://chromewebstore.google.com/detail/oasis-proxy-2/acclmfofilomofphlgfbkhheoakkannc) [![Microsoft Edge Add-ons Store](https://img.shields.io/badge/dynamic/json?label=microsoft%20edge%20add-on&query=%24.version&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fjbgfelnbpnjihfedcimphoimjfaeplmc)](https://microsoftedge.microsoft.com/addons/detail/jbgfelnbpnjihfedcimphoimjfaeplmc)
-
----
-
-## Features
+## Features (from Oasis)
 
 - **Protocol Support**: HTTP, HTTPS, SOCKS4, and SOCKS5.
 - **Failover Chains**: Automated fallback logic for high availability.
 - **Smart Rule Merging**: Intelligent optimization and contraction of routing rules.
 - **Unsaved Changes Protection**: Strict navigation guards to prevent data loss during editing.
 - **Context-Aware**: Add rules directly from the page, downloads, or monitoring logs.
-- **Cross-Device Sync**: Synchronize your entire environment effortlessly via Chrome Cloud.
+- **Cross-Device Sync**: Synchronize your entire environment through browser sync storage.
 
 ---
 
 ## Documentation
 
-Explore the features and configuration options of Oasis through our comprehensive guides:
+These guides come from upstream Oasis and still describe the shared features:
 
 - [**Proxy Node & PAC Configuration**](docs/guides/PROXY_TYPES.md) - Learn about Proxy Hosts, Groups (Failover), and PAC scripts.
 - [**Auto Policy & Routing**](docs/guides/AUTO_POLICY.md) - How to use Wildcards, Regex, and RuleSets to route traffic.
@@ -39,9 +62,9 @@ Explore the features and configuration options of Oasis through our comprehensiv
 - [**Extension Configuration**](docs/guides/EXTENSION_CONFIG.md) - Theme customization, browser behavior, and global rules.
 - [**Data Management & Sync**](docs/guides/DATA_SYNC.md) - Chrome Cloud Sync, backups, and conflict resolution.
 
-## Wiki
+## Upstream
 
-[Wiki](https://github.com/oasis-proxy/oasis/wiki)
+ProxMux is a fork of [Oasis](https://github.com/oasis-proxy/oasis) by the oasis-proxy authors. Its [wiki](https://github.com/oasis-proxy/oasis/wiki) documents the features both share.
 
 ---
 

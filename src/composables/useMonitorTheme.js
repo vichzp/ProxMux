@@ -2,8 +2,6 @@ import { ref } from 'vue'
 
 import lightIconUrl from '../assets/icons/light/ripple-icon-light-64x64-blurred.png'
 import darkIconUrl from '../assets/icons/dark/ripple-icon-dark-64x64-blurred.png'
-import lightBrandUrl from '../assets/img/oasis-proxy-primary-96px.png'
-import darkBrandUrl from '../assets/img/oasis-proxy-white-96px.png'
 
 export function useMonitorTheme() {
   const isDark = ref(false)
@@ -28,8 +26,6 @@ export function useMonitorTheme() {
     isDark,
     applyTheme,
     darkIconUrl,
-    lightIconUrl,
-    darkBrandUrl,
-    lightBrandUrl
+    lightIconUrl
   }
 }

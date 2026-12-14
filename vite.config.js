@@ -13,10 +13,15 @@ export default defineConfig(({ mode }) => {
   const isSelfHosted = process.env.VITE_SELF_HOSTED === 'true'
 
   if (isSelfHosted) {
-    // Inject self-hosted update configuration
-    manifest.update_url = 'https://example.com/update.xml' // Replace with your actual update XML URL
-    manifest.key =
-      'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxUoKSSV1+ZbPbKw2QHMPHqNV2wbtpGffrFdtmq9+94o5O6GJq8m7V8dY/lCAIRInfsfG0HaIhA4rxqG/NqUk4MqBRorEhKqmbxG/HcwKaKARAYY7Pj45y/BSoNjkvKFs2lYMmwGJ3HpkPq2IuMIAFO/LWs6m79so8WzxrptvHC9+Yc4+Qn5xPtNlLeCNbP6pjPZ1RRw1E3NGnEn/kHg2asXwUL1fPRcb+lWGgwFYtrv6ZaFkqhNGJPajRFbEMNSeN5zYKD/wQ7J1dOJPim63mTh+mKT7lU0iglxZmLgLnP7VNBCiGWED5QfuPFDcH1K1XIE1n8LT8tv1MqpkOgYZiQIDAQAB'
+    // Self-hosted (CRX) build: update URL and public key come from the environment so the
+    // extension ID is ours, not upstream's. PROXMUX_EXT_KEY is the base64 DER public key.
+    const updateUrl = process.env.PROXMUX_UPDATE_URL
+    const extKey = process.env.PROXMUX_EXT_KEY
+    if (!updateUrl || !extKey) {
+      throw new Error('build:self needs PROXMUX_UPDATE_URL and PROXMUX_EXT_KEY')
+    }
+    manifest.update_url = updateUrl
+    manifest.key = extKey
   }
 
   return {

@@ -621,7 +621,7 @@ describe('generatePacScriptFromPolicy', () => {
     )
 
     expect([...script].every((char) => char.charCodeAt(0) <= 0x7f)).toBe(true)
-    expect(script).toContain('// PAC Script generated from Oasis Policy')
+    expect(script).toContain('// PAC Script generated from ProxMux Policy')
     expect(script).not.toContain('简体中文策略')
   })
 })

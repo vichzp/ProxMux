@@ -11,16 +11,7 @@
       <div class="ripple-core"></div>
     </div>
     <!-- Brand Text -->
-    <img
-      src="../../assets/img/oasis-proxy-primary-96px.png"
-      alt="Oasis Proxy"
-      class="brand-text logo-primary"
-    />
-    <img
-      src="../../assets/img/oasis-proxy-white-96px.png"
-      alt="Oasis Proxy"
-      class="brand-text logo-white"
-    />
+    <span class="brand-text d-flex align-items-center">ProxMux</span>
   </div>
 </template>
 

@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Oasis Proxy 2",
+    "message": "ProxMux",
     "description": "扩展名称"
   },
   "extDesc": {
@@ -90,7 +90,7 @@
   "noTags": { "message": "暂无标签。" },
   "sectionInfo": { "message": "扩展信息" },
   "lblVersion": { "message": "扩展版本" },
-  "descVersion": { "message": "Oasis当前版本" },
+  "descVersion": { "message": "ProxMux当前版本" },
   "lblRepo": { "message": "Github 仓库" },
   "descRepo": { "message": "源代码仓库地址。" },
   "lblWiki": { "message": "文档" },
