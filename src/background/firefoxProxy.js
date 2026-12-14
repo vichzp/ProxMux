@@ -64,8 +64,11 @@ function toProxyInfoList(chain, credentials) {
   return hops.map((hop, i) => toProxyInfo(hop, i === hops.length - 1, credentials))
 }
 
+const READY_TIMEOUT_MS = 3000
+
 async function handleRequest(details) {
-  await ready
+  // Never hold requests forever if the background failed before its first apply.
+  await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, READY_TIMEOUT_MS))])
   const s = state
   switch (s.mode) {
     case 'system':
@@ -83,7 +86,9 @@ async function handleRequest(details) {
   }
 }
 
-export function registerFirefoxProxy() {
+// Registered at module evaluation (this module is imported first by the background entry), so
+// the listener exists even if a later module fails on a platform missing some API.
+if (__FIREFOX__) {
   browser.proxy.onRequest.addListener(handleRequest, { urls: ['<all_urls>'] })
   browser.proxy.onError.addListener((err) => console.warn('ProxMux: proxy error', err))
 }

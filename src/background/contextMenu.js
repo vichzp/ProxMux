@@ -10,6 +10,9 @@ function supportsTabContextMenu() {
  * @param {object} config
  */
 export async function updateContextMenus(config) {
+  // Firefox for Android has no context menus API
+  if (!chrome.contextMenus) return
+
   // Always clear first to avoid duplicates or stale state
   await chrome.contextMenus.removeAll()
 
@@ -30,7 +33,7 @@ export async function updateContextMenus(config) {
 }
 
 // Handle Context Menu Clicks
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === 'oasis-quick-add') {
     // Prefer the link target, then the clicked document, then the tab URL.
     const targetUrl = info.linkUrl || info.pageUrl || tab?.url || ''

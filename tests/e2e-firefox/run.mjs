@@ -1,0 +1,86 @@
+// Headless Firefox end-to-end routing check.
+// Usage: npm run build:firefox && node tests/e2e-firefox/run.mjs [firefox binary]
+// Needs python3 and a local Firefox (pass its binary path off macOS). Run: npm run e2e:firefox
+// Copies dist-firefox to a temp dir, injects seed.js (test-only config seeding and profile switching
+// via http://control.test/<profileId>), starts two fake proxies and checks where requests land,
+// including after Firefox has unloaded the idle event page.
+import { spawn } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import puppeteer from 'puppeteer-core'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const firefox = process.argv[2] || '/Applications/Firefox.app/Contents/MacOS/firefox'
+const ext = join(mkdtempSync(join(tmpdir(), 'proxmux-e2e-')), 'ext')
+cpSync(join(here, '../../dist-firefox'), ext, { recursive: true })
+cpSync(join(here, 'seed.js'), join(ext, 'e2e-seed.js'))
+const loader = join(ext, 'service-worker-loader.js')
+writeFileSync(loader, `import './e2e-seed.js';\n${readFileSync(loader, 'utf8')}`)
+
+const proxyProc = spawn('python3', [join(here, 'proxies.py')], { stdio: ['ignore', 'ignore', 'pipe'] })
+let backgroundLoads = 0
+proxyProc.stderr.on('data', (d) => {
+  backgroundLoads += (d.toString().match(/GET \/background-loaded/g) || []).length
+})
+await new Promise((r) => setTimeout(r, 800))
+
+const IDLE_MS = 2000
+const browser = await puppeteer.launch({
+  browser: 'firefox',
+  executablePath: firefox,
+  headless: true,
+  extraPrefsFirefox: { 'extensions.background.idle.timeout': IDLE_MS }
+})
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const body = async (url) => {
+  const p = await browser.newPage()
+  try {
+    await p.goto(url, { timeout: 20000 })
+    return (await p.evaluate(() => document.body.innerText)).trim()
+  } catch (e) {
+    return `ERR ${e.message.split('\n')[0].slice(0, 80)}`
+  } finally {
+    await p.close()
+  }
+}
+const use = async (id) => {
+  await body(`http://control.test/${id}`) // navigation error is expected; the seed hook switches profile
+  await sleep(700)
+}
+
+const cases = []
+const expect = async (label, url, want) => {
+  const got = await body(url)
+  const ok = want === null ? got.startsWith('ERR') : got.startsWith(want)
+  cases.push(ok)
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${label.padEnd(28)} ${url.padEnd(28)} ${got}`)
+}
+
+try {
+  await browser.installExtension(ext)
+  await sleep(1500)
+  await use('pol')
+  const policyChecks = async (tag) => {
+    await expect(`policy rule ${tag}`, 'http://b.test/x', 'via-B')
+    await expect(`group failover ${tag}`, 'http://www.grp.test/y', 'via-B')
+    await expect(`url regex ${tag}`, 'http://re.test/only-this', 'via-B')
+    await expect(`policy default ${tag}`, 'http://other.test/z', 'via-A')
+  }
+  await policyChecks('')
+  const loadsBefore = backgroundLoads
+  await sleep(IDLE_MS * 3) // let Firefox unload the idle event page
+  await policyChecks('(after idle)')
+  console.log(`background loads: ${loadsBefore} before idle, ${backgroundLoads} after`)
+  await use('pB')
+  await expect('server profile', 'http://other.test/z', 'via-B')
+  await use('direct')
+  await expect('direct profile', 'http://other.test/z', null)
+} finally {
+  await browser.close()
+  proxyProc.kill()
+}
+const failed = cases.filter((c) => !c).length
+console.log(failed ? `${failed} failed` : `all ${cases.length} passed`)
+process.exit(failed ? 1 : 0)

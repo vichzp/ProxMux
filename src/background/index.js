@@ -1,7 +1,8 @@
+// Must stay the first import: registers Firefox's proxy.onRequest before anything else runs
+import { applyFirefoxProfile, resetFirefoxProxy } from './firefoxProxy'
 import { DEFAULT_CONFIG } from '../common/config'
 import { loadConfig, saveConfig, syncFromCloud } from '../common/storage'
 import { createProxyConfig, collectProxyCredentials } from '../common/proxy_config'
-import { registerFirefoxProxy, applyFirefoxProfile, resetFirefoxProxy } from './firefoxProxy'
 
 // Domain-specific modules
 import { updateMonitoringState } from './monitoring'
@@ -16,9 +17,6 @@ import {
 // Store proxy authentication credentials
 // Map structure: "host:port" -> { username, password }
 let proxyAuthMap = {}
-
-// Firefox routes per request (proxy.onRequest); Chromium takes a PAC/fixed config.
-if (__FIREFOX__) registerFirefoxProxy()
 
 async function resetToSystem() {
   if (__FIREFOX__) resetFirefoxProxy()
@@ -205,6 +203,19 @@ async function applyProxySettings(config) {
 
     await chrome.action.setBadgeText({ text: shortName })
     await chrome.action.setBadgeBackgroundColor({ color: color })
+
+    // Firefox MV3 treats host permissions as optional: without them proxy.onRequest never
+    // fires and nothing is proxied. Flag it on the badge until the user grants access.
+    if (__FIREFOX__) {
+      if (await chrome.permissions.contains({ origins: ['<all_urls>'] })) {
+        await chrome.action.setTitle({ title: chrome.i18n.getMessage('extName') })
+      } else {
+        console.warn('ProxMux: host permission not granted; requests are not being routed')
+        await chrome.action.setBadgeText({ text: '!' })
+        await chrome.action.setBadgeBackgroundColor({ color: '#dc2626' })
+        await chrome.action.setTitle({ title: 'ProxMux needs access to all sites to route traffic' })
+      }
+    }
   } catch (err) {
     console.error('Oasis: Failed to apply proxy settings:', err)
   }
@@ -302,4 +313,11 @@ if (__FIREFOX__) {
       console.error('ProxMux: initial proxy apply failed; using system settings', e)
       resetFirefoxProxy()
     })
+}
+
+// Re-check the Firefox host-permission badge when the user grants or revokes access.
+if (__FIREFOX__) {
+  const reapply = () => loadConfig().then((config) => applyProxySettings(config))
+  chrome.permissions.onAdded.addListener(reapply)
+  chrome.permissions.onRemoved.addListener(reapply)
 }

@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "test": "vitest",
     "build:firefox": "TARGET=firefox vite build",
-    "lint:firefox": "web-ext lint --source-dir dist-firefox"
+    "lint:firefox": "web-ext lint --source-dir dist-firefox",
+    "e2e:firefox": "npm run build:firefox && node tests/e2e-firefox/run.mjs"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
@@ -35,6 +36,7 @@
     "happy-dom": "^20.6.1",
     "jsdom": "^28.1.0",
     "prettier": "^3.8.1",
+    "puppeteer-core": "^26.1.0",
     "vite": "^7.3.1",
     "vite-plugin-static-copy": "^3.2.0",
     "vitest": "^4.0.18"
