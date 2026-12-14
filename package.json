@@ -11,7 +11,9 @@
     "preview": "vite preview",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix",
     "format": "prettier --write .",
-    "test": "vitest"
+    "test": "vitest",
+    "build:firefox": "TARGET=firefox vite build",
+    "lint:firefox": "web-ext lint --source-dir dist-firefox"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",

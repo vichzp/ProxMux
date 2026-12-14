@@ -86,7 +86,7 @@
   "lblIpTags": { "message": "IP Tags" },
   "descIpTags": { "message": "Set easy-to-remember labels for IP addresses." },
   "btnAddTag": { "message": "Add Tag" },
-  "colIp": { "message": "IP Address" },
+  "colIpAddress": { "message": "IP Address" },
   "colTag": { "message": "Tag Name" },
   "colAction": { "message": "Action" },
   "noTags": { "message": "No tags defined." },
