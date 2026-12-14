@@ -117,7 +117,7 @@
         <div class="d-flex justify-content-center gap-4">
           <div class="flex-1 d-flex justify-content-center">
             <button
-              @click="handleSyncToCloud()"
+              @click="handleSyncToCloud(true)"
               class="d-flex align-items-center gap-2 px-4 py-2 ui-button-secondary rounded-lg border transition-all"
             >
               <i class="bi bi-cloud-upload" style="font-size: 12px"></i>
