@@ -1,13 +1,24 @@
 <template>
-  <div
-    class="ui-bg-default ui-text-primary vh-100 overflow-hidden d-flex align-items-center justify-content-center p-4 transition-colors"
-  >
+  <div class="app-shell ui-bg-default ui-text-primary vh-100 overflow-hidden d-flex align-items-center justify-content-center p-4 transition-colors">
     <div
-      class="w-100 h-100 ui-card rounded-4 shadow-lg d-flex overflow-hidden border transition-colors"
+      class="app-frame w-100 h-100 ui-card rounded-4 shadow-lg d-flex overflow-hidden border transition-colors"
       style="max-width: 72rem; max-height: 900px"
     >
-      <!-- Integrated Sidebar -->
-      <Sidebar />
+      <!-- Sidebar: inline on wide screens, a slide-over drawer below 768 px -->
+      <div
+        class="nav-backdrop"
+        :class="{ open: navOpen }"
+        @click="closeNav"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="nav-drawer d-flex"
+        :class="{ open: navOpen }"
+        @touchstart.passive="onTouchStart"
+        @touchend.passive="onTouchEnd"
+      >
+        <Sidebar />
+      </div>
 
       <!-- Main Content -->
       <main class="flex-1 d-flex flex-column ui-bg-card transition-colors" style="min-width: 0">
@@ -19,10 +30,24 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useMobileNav } from '../composables/useMobileNav'
 import Sidebar from '../components/layout/AppSidebar.vue'
 import HostAccessBanner from '../components/health/HostAccessBanner.vue'
 import { loadConfig } from '../common/storage'
+
+const { navOpen, closeNav } = useMobileNav()
+const route = useRoute()
+watch(() => route.fullPath, closeNav)
+
+// Swipe left on the drawer closes it
+let touchX = null
+const onTouchStart = (e) => (touchX = e.touches[0].clientX)
+const onTouchEnd = (e) => {
+  if (touchX !== null && touchX - e.changedTouches[0].clientX > 60) closeNav()
+  touchX = null
+}
 
 // Theme management
 const mediaQuery = ref(null)

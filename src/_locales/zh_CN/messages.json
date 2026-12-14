@@ -571,5 +571,6 @@
   "msgSyncTestLocked": {
     "message": "连接成功，找到 v$VERSION$，但使用了不同的口令加密。",
     "placeholders": {"version": {"content": "$1"}}
-  }
+  },
+  "navMenu": { "message": "菜单" }
 }

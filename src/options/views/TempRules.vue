@@ -58,11 +58,11 @@
         <div class="ui-card rounded-xl border shadow-sm overflow-hidden">
           <!-- Table Header -->
           <div class="ui-card-header">
-            <div style="width: 8%" class="text-center">{{ $t('lblValid') }}</div>
-            <div style="width: 16%">{{ $t('lblType') }}</div>
-            <div style="width: 48%">{{ $t('lblPattern') }}</div>
-            <div style="width: 20%">{{ $t('lblProxy') }}</div>
-            <div style="width: 8%" class="text-center">{{ $t('lblAction') }}</div>
+            <div style="width: 8%" class="mrow-head text-center">{{ $t('lblValid') }}</div>
+            <div style="width: 16%" class="mrow-head">{{ $t('lblType') }}</div>
+            <div style="width: 48%" class="mrow-head">{{ $t('lblPattern') }}</div>
+            <div style="width: 20%" class="mrow-head">{{ $t('lblProxy') }}</div>
+            <div style="width: 8%" class="mrow-head text-center">{{ $t('lblAction') }}</div>
           </div>
 
           <!-- Rules -->
@@ -76,7 +76,7 @@
                   !rule.valid ? 'opacity-50' : ''
                 ]"
               >
-                <div style="width: 8%" class="d-flex justify-content-center">
+                <div style="width: 8%" class="mrow-toggle d-flex justify-content-center">
                   <div
                     class="form-check form-switch m-0 d-flex align-items-center justify-content-center"
                   >
@@ -88,7 +88,7 @@
                     />
                   </div>
                 </div>
-                <div style="width: 16%">
+                <div style="width: 16%" class="mrow-side mrow-type">
                   <select
                     v-model="rule.ruleType"
                     class="form-select ui-input ui-input-sm w-100 rounded border py-0 px-1.5"
@@ -101,7 +101,7 @@
                     <option value="ruleset">{{ $t('optRuleSet') }}</option>
                   </select>
                 </div>
-                <div style="width: 48%">
+                <div style="width: 48%" class="mrow-main">
                   <input
                     v-model="rule.pattern"
                     type="text"
@@ -111,7 +111,7 @@
                     @blur="validateRule(index, rule)"
                   />
                 </div>
-                <div style="width: 20%">
+                <div style="width: 20%" class="mrow-side">
                   <ProxySelect
                     v-model="rule.proxyId"
                     :proxies="config?.proxies"
@@ -121,7 +121,7 @@
                     style="max-width: none"
                   />
                 </div>
-                <div style="width: 8%" class="d-flex align-items-center justify-content-around">
+                <div style="width: 8%" class="mrow-actions d-flex align-items-center justify-content-around">
                   <button
                     @click="acceptRule(index)"
                     class="ui-button-icon text-success hover:text-success"

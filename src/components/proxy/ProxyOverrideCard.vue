@@ -6,7 +6,7 @@
 
     <div class="px-4 pt-3 pb-4">
       <div class="row g-3">
-        <div class="col-3">
+        <div class="col-7 col-md-3">
           <label class="ui-form-group">
             <span class="ui-text-primary text-xs fw-medium lh-1">{{ $t('lblProtocol') }}</span>
             <select
@@ -23,7 +23,7 @@
           </label>
         </div>
 
-        <div class="col-7">
+        <div class="col-12 col-md-7 order-last order-md-0">
           <label class="ui-form-group">
             <span class="ui-text-primary text-xs fw-medium lh-1">{{ $t('phLabelHost') }}</span>
             <input
@@ -36,7 +36,7 @@
             />
           </label>
         </div>
-        <div class="col-2">
+        <div class="col-5 col-md-2">
           <label class="ui-form-group">
             <span class="ui-text-primary text-xs fw-medium lh-1">{{ $t('lblPort') }}</span>
             <input
@@ -71,7 +71,7 @@
         }}</span>
       </h4>
       <div class="row g-3">
-        <div class="col-6">
+        <div class="col-12 col-sm-6">
           <label class="ui-form-group">
             <span class="ui-text-primary text-xs fw-medium lh-1">{{ $t('lblUsername') }}</span>
             <input
@@ -84,7 +84,7 @@
             />
           </label>
         </div>
-        <div class="col-6">
+        <div class="col-12 col-sm-6">
           <label class="ui-form-group">
             <span class="ui-text-primary text-xs fw-medium lh-1">{{ $t('lblPassword') }}</span>
             <input

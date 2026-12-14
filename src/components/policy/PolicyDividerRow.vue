@@ -9,7 +9,7 @@
     @drop="$emit('drop', $event)"
     @dragenter.prevent
   >
-    <div style="width: 4%" class="d-flex justify-content-center">
+    <div style="width: 4%" class="mrow-grip d-flex justify-content-center">
       <i
         class="bi bi-grip-vertical ui-text-tertiary transition-colors ui-icon-sm"
         style="cursor: grab"
@@ -43,7 +43,7 @@
       />
       <div style="flex: 1; height: 1px; border-top: 1px solid var(--ui-border)"></div>
     </div>
-    <div style="width: 8%" class="d-flex align-items-center justify-content-around">
+    <div style="width: 8%" class="mrow-actions d-flex align-items-center justify-content-around">
       <button
         @click="$emit('add-rule-below')"
         class="ui-button-icon"

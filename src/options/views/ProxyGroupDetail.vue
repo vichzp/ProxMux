@@ -78,11 +78,11 @@
       <div class="ui-card rounded-xl border shadow-sm overflow-hidden">
         <!-- Table Header -->
         <div class="ui-card-header">
-          <div style="width: 4%" class="text-center"></div>
-          <div style="width: 8%">{{ $t('pgHeaderOrder') }}</div>
-          <div style="width: 32%">{{ $t('pgHeaderProxyName') }}</div>
-          <div style="width: 48%">{{ $t('pgHeaderAddress') }}</div>
-          <div style="width: 8%" class="text-center">{{ $t('pgHeaderAction') }}</div>
+          <div style="width: 4%" class="mrow-head text-center"></div>
+          <div style="width: 8%" class="mrow-head">{{ $t('pgHeaderOrder') }}</div>
+          <div style="width: 32%" class="mrow-head">{{ $t('pgHeaderProxyName') }}</div>
+          <div style="width: 48%" class="mrow-head">{{ $t('pgHeaderAddress') }}</div>
+          <div style="width: 8%" class="mrow-head text-center">{{ $t('pgHeaderAction') }}</div>
         </div>
 
         <!-- List -->
@@ -101,7 +101,7 @@
               @drop="handleDrop($event, index)"
               @dragenter.prevent
             >
-              <div style="width: 4%" class="d-flex justify-content-center">
+              <div style="width: 4%" class="mrow-grip d-flex justify-content-center">
                 <i
                   class="bi bi-grip-vertical ui-text-tertiary transition-colors ui-icon-sm"
                   style="cursor: grab"
@@ -110,10 +110,10 @@
                   @dragend="handleDragEnd"
                 ></i>
               </div>
-              <div style="width: 8%" class="text-xs ui-text-secondary font-monospace">
+              <div style="width: 8%" class="mrow-toggle text-xs ui-text-secondary font-monospace">
                 {{ index + 1 }}
               </div>
-              <div style="width: 32%" class="d-flex align-items-center gap-2">
+              <div style="width: 32%" class="mrow-main d-flex align-items-center gap-2">
                 <div
                   class="rounded-circle"
                   :style="{ backgroundColor: getProxyColor(proxyId), width: '8px', height: '8px' }"
@@ -124,7 +124,7 @@
               </div>
               <div
                 style="width: 48%"
-                class="text-xs ui-text-secondary font-monospace text-truncate"
+                class="mrow-side text-xs ui-text-secondary font-monospace text-truncate"
               >
                 <span class="d-inline-flex align-items-center gap-2">
                   <HealthDot
@@ -135,7 +135,7 @@
                   {{ getProxyAddress(proxyId) }}
                 </span>
               </div>
-              <div style="width: 8%" class="d-flex align-items-center justify-content-center">
+              <div style="width: 8%" class="mrow-actions d-flex align-items-center justify-content-center">
                 <button
                   @click="removeProxy(index)"
                   class="ui-button-icon p-0.5"
@@ -151,10 +151,10 @@
               v-else
               class="d-flex align-items-center gap-1 p-2 bg-subtle border-bottom border-light"
             >
-              <div style="width: 4%" class="d-flex justify-content-center">
+              <div style="width: 4%" class="mrow-grip d-flex justify-content-center">
                 <i class="bi bi-grip-vertical ui-text-tertiary opacity-50 ui-icon-sm"></i>
               </div>
-              <div style="width: 8%" class="text-xs ui-text-secondary font-monospace">
+              <div style="width: 8%" class="mrow-toggle text-xs ui-text-secondary font-monospace">
                 {{ index + 1 }}
               </div>
               <div class="flex-fill px-2">
@@ -168,7 +168,7 @@
                   style="min-width: 180px; max-width: 180px !important; width: 180px !important"
                 />
               </div>
-              <div style="width: 8%" class="d-flex align-items-center justify-content-center">
+              <div style="width: 8%" class="mrow-actions d-flex align-items-center justify-content-center">
                 <button
                   @click="removeProxy(index)"
                   class="ui-button-icon p-0.5 text-danger"

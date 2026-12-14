@@ -3,7 +3,7 @@
     class="d-flex align-items-center gap-1 px-2 py-2 hover-bg-subtle transition-colors group border-bottom border-subtle"
   >
     <!-- Type -->
-    <div style="width: 30%">
+    <div style="width: 30%" class="mrow-side">
       <select
         v-model="localType"
         class="form-select ui-input ui-input-sm w-100 rounded border py-0 px-1.5"
@@ -15,7 +15,7 @@
     </div>
 
     <!-- Pattern -->
-    <div style="width: 42%">
+    <div style="width: 42%" class="mrow-main">
       <input
         v-model="localPattern"
         type="text"
@@ -24,7 +24,7 @@
     </div>
 
     <!-- Proxy -->
-    <div style="width: 20%">
+    <div style="width: 20%" class="mrow-side">
       <select
         v-model="localProxyId"
         class="form-select ui-input ui-input-sm w-100 rounded border py-0 px-1.5"
@@ -42,7 +42,7 @@
     </div>
 
     <!-- Action -->
-    <div style="width: 8%" class="d-flex align-items-center justify-content-center">
+    <div style="width: 8%" class="mrow-actions d-flex align-items-center justify-content-center">
       <button
         @click="emit('remove')"
         class="ui-button-icon p-1 transition-colors text-danger hover-bg-danger-subtle"

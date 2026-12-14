@@ -9,7 +9,7 @@
     @drop="$emit('drop', $event)"
     @dragenter.prevent
   >
-    <div style="width: 4%" class="d-flex justify-content-center pt-1">
+    <div style="width: 4%" class="mrow-grip d-flex justify-content-center pt-1">
       <i
         class="bi bi-grip-vertical ui-text-tertiary transition-colors"
         style="font-size: 12px; cursor: grab"
@@ -19,7 +19,7 @@
       ></i>
     </div>
 
-    <div style="width: 8%" class="d-flex justify-content-center pt-1">
+    <div style="width: 8%" class="mrow-toggle d-flex justify-content-center pt-1">
       <div class="form-check form-switch m-0 d-flex align-items-center justify-content-center">
         <input
           class="form-check-input align-self-start"
@@ -31,7 +31,7 @@
       </div>
     </div>
 
-    <div style="width: 16%" class="pt-1">
+    <div style="width: 16%" class="mrow-side mrow-type pt-1">
       <select
         :value="rule.ruleType"
         class="form-select ui-input ui-input-sm w-100 rounded border py-0 px-1.5"
@@ -44,7 +44,7 @@
       </select>
     </div>
 
-    <div style="width: 44%" class="pt-1">
+    <div style="width: 44%" class="mrow-main pt-1">
       <div v-if="rule.ruleType === 'ruleset'" class="w-100 d-flex flex-column pb-0.5">
         <div class="position-relative w-100">
           <input
@@ -108,7 +108,7 @@
       />
     </div>
 
-    <div style="width: 20%" class="pt-1">
+    <div style="width: 20%" class="mrow-side pt-1">
       <ProxySelect
         v-if="proxies"
         :modelValue="rule.proxyId"
@@ -121,7 +121,7 @@
       <slot v-else name="proxy-select"></slot>
     </div>
 
-    <div style="width: 8%" class="d-flex align-items-center justify-content-around pt-1">
+    <div style="width: 8%" class="mrow-actions d-flex align-items-center justify-content-around pt-1">
       <button @click="$emit('add-below')" class="ui-button-icon" :title="$t('btnAddRuleBelow')">
         <i class="bi bi-plus-lg ui-icon-sm"></i>
       </button>
