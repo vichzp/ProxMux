@@ -15,7 +15,7 @@ ProxMux sends each request through the right proxy based on your rules. It is ga
 
 | Area | What it adds | Status |
 | --- | --- | --- |
-| Firefox | Firefox desktop and Android builds, routing through `proxy.onRequest` and sharing one rule compiler with the Chromium PAC output | In progress ([#2](https://github.com/vichzp/proxmux/pull/2)) |
+| Firefox | Firefox desktop and Android builds, routing through `proxy.onRequest` and sharing one rule compiler with the Chromium PAC output | In progress ([#2](https://github.com/vichzp/ProxMux/pull/2)) |
 | Health-checked groups | Probes each group member and drops unreachable ones from the failover chain until they recover | Planned |
 | WebDAV and S3 sync | Syncs settings to your own WebDAV server or S3 bucket, encrypted client-side | Planned |
 | Mobile-friendly settings | Layouts for the settings and popup that work on phones (Firefox, Edge and Vivaldi for Android) | Planned |

@@ -34,7 +34,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
   // Open changelog on install or update
   // ProxMux keeps one changelog (GitHub releases) for all languages
-  const targetUrl = 'https://github.com/vichzp/proxmux/releases'
+  const targetUrl = 'https://github.com/vichzp/ProxMux/releases'
 
   if (details.reason === 'install' || details.reason === 'update') {
     if (import.meta.env.MODE !== 'development') {
