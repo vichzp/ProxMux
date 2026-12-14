@@ -1,6 +1,6 @@
 <template>
   <header
-    class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom"
+    class="monitor-header d-flex align-items-center justify-content-between px-4 py-3 border-bottom"
     style="background: var(--ui-bg-card)"
   >
     <div class="d-flex align-items-center gap-3">
@@ -12,7 +12,7 @@
       <span class="fw-bold fs-4 ui-text-primary">ProxMux</span>
     </div>
 
-    <div class="d-flex align-items-center gap-3">
+    <div class="monitor-header-tools d-flex align-items-center gap-3">
       <!-- History Limit -->
       <div class="d-flex align-items-center gap-2">
         <span class="text-xs font-medium ui-text-tertiary">{{ $t('lblHistory') }}</span>
@@ -29,7 +29,7 @@
       </div>
 
       <!-- Filter Input -->
-      <div class="position-relative flex-1" style="max-width: 320px; width: 320px">
+      <div class="monitor-search position-relative flex-1" style="max-width: 320px; width: 320px">
         <i
           class="bi bi-search position-absolute ui-text-tertiary"
           style="left: 12px; top: 50%; transform: translateY(-50%)"

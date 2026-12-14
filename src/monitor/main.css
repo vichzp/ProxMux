@@ -106,3 +106,133 @@ body {
     opacity: 0.5;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Phone layout (below 768 px)                                                */
+/* -------------------------------------------------------------------------- */
+
+.mon-backdrop,
+.mon-nav-toggle {
+  display: none;
+}
+.mon-nav-toggle {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+@media (max-width: 767.98px) {
+  html,
+  body {
+    min-width: 0;
+  }
+
+  /* Header: title row, then history and search */
+  .monitor-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem !important;
+  }
+  .monitor-header-tools {
+    width: 100%;
+    gap: 0.5rem !important;
+  }
+  .monitor-search {
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  /* Tab list as a slide-over drawer */
+  .mon-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    font-size: 1.5rem;
+  }
+  .mon-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    width: min(320px, 85vw) !important;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .mon-drawer.open {
+    transform: translateX(0);
+    box-shadow: 0 0 2rem rgba(0, 0, 0, 0.35);
+  }
+  .mon-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1039;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .mon-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Requests as two-line cards: URL on top; pattern, proxy, method, status, duration below.
+     Tapping a card adds its time and IP. */
+  .monitor-table-head {
+    display: none !important;
+  }
+  .request-row {
+    min-width: 0 !important;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+  .request-row > div {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .request-row .mc-url {
+    flex: 1 1 100% !important;
+    order: 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+  }
+  .request-row .mc-pattern {
+    order: 2;
+    max-width: 40%;
+  }
+  .request-row .mc-proxy {
+    order: 3;
+  }
+  .request-row .mc-method {
+    order: 4;
+  }
+  .request-row .mc-status {
+    order: 5;
+  }
+  .request-row .mc-dur {
+    order: 6;
+    margin-left: auto;
+  }
+  .request-row .mc-time,
+  .request-row .mc-ip {
+    display: none !important;
+    order: 7;
+  }
+  /* Expanded: time and IP on a third line */
+  .request-row.expanded::after {
+    content: '';
+    order: 7;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .request-row.expanded .mc-time,
+  .request-row.expanded .mc-ip {
+    display: flex !important;
+    order: 8;
+    color: var(--ui-text-secondary) !important;
+  }
+}

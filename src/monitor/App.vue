@@ -16,7 +16,11 @@
     />
 
     <main class="flex-1 d-flex overflow-hidden">
+      <!-- Phone layout: the tab list is a slide-over drawer -->
+      <div class="mon-backdrop" :class="{ open: tabsOpen }" @click="tabsOpen = false"></div>
       <MonitorSidebar
+        class="mon-drawer"
+        :class="{ open: tabsOpen }"
         :tabs="sortedTabs"
         :selectedTabId="selectedTabId"
         :totalRequestCount="totalRequestCount"
@@ -33,8 +37,16 @@
           class="d-flex align-items-center justify-content-between px-4 py-2 border-bottom"
           style="background: var(--ui-bg-card)"
         >
-          <div class="d-flex align-items-center gap-3">
-            <h2 class="m-0 text-sm font-bold ui-text-primary">
+          <div class="d-flex align-items-center gap-3" style="min-width: 0">
+            <button
+              type="button"
+              class="mon-nav-toggle ui-text-primary"
+              :aria-label="$t('lblAllTabs')"
+              @click="tabsOpen = true"
+            >
+              <i class="bi bi-list"></i>
+            </button>
+            <h2 class="m-0 text-sm font-bold ui-text-primary text-truncate">
               {{ selectedTabId ? getSelectedTabTitle() : $t('lblAllRequests') }}
             </h2>
             <span class="text-xs ui-text-tertiary"
@@ -183,7 +195,9 @@ const filteredRequests = computed(() => {
 })
 
 // Methods
+const tabsOpen = ref(false)
 const selectTab = (tabId) => {
+  tabsOpen.value = false
   selectedTabId.value = tabId
 }
 const getSelectedTabTitle = () =>
