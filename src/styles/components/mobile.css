@@ -2,17 +2,19 @@
 /* Phone and narrow-window layout (below Bootstrap's md breakpoint, 768 px)    */
 /* -------------------------------------------------------------------------- */
 
-/* Up/down reorder arrows: only on phones and touch screens, where dragging is unreliable */
+/* Up/down reorder arrows next to the drag handle: compact on desktop, thumb-sized on
+   phones and touch screens (iPad included), where dragging is unreliable */
 .reorder-btns {
-  display: none;
+  display: inline-flex;
 }
 .reorder-btn {
   background: transparent;
   border: 0;
   padding: 0;
   color: var(--ui-text-secondary);
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 22px;
+  min-height: 22px;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -24,9 +26,23 @@
 .reorder-btn:not(:disabled):active {
   background: var(--ui-bg-active);
 }
-@media (max-width: 767.98px), (hover: none) and (pointer: coarse) {
-  .reorder-btns {
-    display: inline-flex;
+.reorder-btn:not(:disabled):hover {
+  background: var(--ui-bg-hover);
+  color: var(--ui-text-primary);
+}
+/* Tablets keep the desktop table, so a bit bigger but still fitting the handle column */
+@media (hover: none) and (pointer: coarse) {
+  .reorder-btn {
+    min-width: 26px;
+    min-height: 32px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 767.98px) {
+  .reorder-btn {
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 14px;
   }
 }
 

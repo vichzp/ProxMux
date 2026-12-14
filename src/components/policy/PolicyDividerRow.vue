@@ -9,7 +9,7 @@
     @drop="$emit('drop', $event)"
     @dragenter.prevent
   >
-    <div style="width: 4%" class="mrow-grip d-flex justify-content-center">
+    <div style="width: 9%" class="mrow-grip d-flex justify-content-center">
       <i
         class="bi bi-grip-vertical ui-text-tertiary transition-colors ui-icon-sm"
         style="cursor: grab"

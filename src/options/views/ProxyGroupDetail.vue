@@ -78,10 +78,10 @@
       <div class="ui-card rounded-xl border shadow-sm overflow-hidden">
         <!-- Table Header -->
         <div class="ui-card-header">
-          <div style="width: 4%" class="mrow-head text-center"></div>
+          <div style="width: 9%" class="mrow-head text-center"></div>
           <div style="width: 8%" class="mrow-head">{{ $t('pgHeaderOrder') }}</div>
           <div style="width: 32%" class="mrow-head">{{ $t('pgHeaderProxyName') }}</div>
-          <div style="width: 48%" class="mrow-head">{{ $t('pgHeaderAddress') }}</div>
+          <div style="width: 43%" class="mrow-head">{{ $t('pgHeaderAddress') }}</div>
           <div style="width: 8%" class="mrow-head text-center">{{ $t('pgHeaderAction') }}</div>
         </div>
 
@@ -101,7 +101,7 @@
               @drop="handleDrop($event, index)"
               @dragenter.prevent
             >
-              <div style="width: 4%" class="mrow-grip d-flex justify-content-center">
+              <div style="width: 9%" class="mrow-grip d-flex justify-content-center">
                 <i
                   class="bi bi-grip-vertical ui-text-tertiary transition-colors ui-icon-sm"
                   style="cursor: grab"
@@ -127,7 +127,7 @@
                 }}</span>
               </div>
               <div
-                style="width: 48%"
+                style="width: 43%"
                 class="mrow-side text-xs ui-text-secondary font-monospace text-truncate"
               >
                 <span class="d-inline-flex align-items-center gap-2">
@@ -155,7 +155,7 @@
               v-else
               class="d-flex align-items-center gap-1 p-2 bg-subtle border-bottom border-light"
             >
-              <div style="width: 4%" class="mrow-grip d-flex justify-content-center">
+              <div style="width: 9%" class="mrow-grip d-flex justify-content-center">
                 <i class="bi bi-grip-vertical ui-text-tertiary opacity-50 ui-icon-sm"></i>
               </div>
               <div style="width: 8%" class="mrow-toggle text-xs ui-text-secondary font-monospace">

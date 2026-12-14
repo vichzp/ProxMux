@@ -9,7 +9,7 @@
     @drop="$emit('drop', $event)"
     @dragenter.prevent
   >
-    <div style="width: 4%" class="mrow-grip d-flex justify-content-center pt-1">
+    <div style="width: 9%" class="mrow-grip d-flex justify-content-center pt-1">
       <i
         class="bi bi-grip-vertical ui-text-tertiary transition-colors"
         style="font-size: 12px; cursor: grab"
@@ -48,7 +48,7 @@
       </select>
     </div>
 
-    <div style="width: 44%" class="mrow-main pt-1">
+    <div style="width: 39%" class="mrow-main pt-1">
       <div v-if="rule.ruleType === 'ruleset'" class="w-100 d-flex flex-column pb-0.5">
         <div class="position-relative w-100">
           <input

@@ -38,10 +38,10 @@
 
     <div class="ui-card rounded-xl border shadow-sm overflow-hidden">
       <div class="ui-card-header">
-        <div style="width: 4%" class="mrow-head"></div>
+        <div style="width: 9%" class="mrow-head"></div>
         <div style="width: 8%" class="mrow-head text-center">{{ $t('lblValid') }}</div>
         <div style="width: 16%" class="mrow-head">{{ $t('lblType') }}</div>
-        <div style="width: 44%" class="mrow-head">{{ $t('lblPattern') }}</div>
+        <div style="width: 39%" class="mrow-head">{{ $t('lblPattern') }}</div>
         <div style="width: 20%" class="mrow-head">{{ $t('lblProxy') }}</div>
         <div style="width: 8%" class="mrow-head text-center">{{ $t('lblAction') }}</div>
       </div>
@@ -124,8 +124,8 @@
       </div>
 
       <div v-if="!isReject && showDefaultStrategy" class="ui-card-footer">
-        <div style="width: 28%" class="mrow-hide"></div>
-        <div style="width: 44%" class="mrow-side text-start d-flex align-items-center justify-content-end px-2 gap-2">
+        <div style="width: 33%" class="mrow-hide"></div>
+        <div style="width: 39%" class="mrow-side text-start d-flex align-items-center justify-content-end px-2 gap-2">
           <i class="bi bi-arrow-return-right"></i> {{ $t('lblDefaultStrategy') }}
         </div>
         <div style="width: 20%" class="mrow-side">
