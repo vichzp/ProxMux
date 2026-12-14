@@ -87,6 +87,9 @@ jobs:
           zip -r ../release/proxmux-extension.zip .
           cd ../dist-firefox
           zip -r ../release/proxmux-firefox.zip .
+          cd ..
+          # Source bundle for AMO review (it rebuilds minified code from source)
+          git archive --format=zip -o release/proxmux-source.zip HEAD
 
           echo "TAG_NAME=${{ github.ref_name }}" >> $GITHUB_OUTPUT
 
