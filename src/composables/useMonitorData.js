@@ -1,8 +1,45 @@
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted, toRaw } from 'vue'
+
+// History survives page refreshes and reopening the monitor; session storage clears when the
+// browser restarts. Saved at most once a second.
+const HISTORY_KEY = 'monitorHistory'
+const SAVE_DELAY_MS = 1000
 
 export function useMonitorData(historyLimit, matchFn) {
   const requests = ref([])
   const tabs = ref({})
+
+  let saveTimer = null
+  function scheduleSave() {
+    if (saveTimer) return
+    saveTimer = setTimeout(() => {
+      saveTimer = null
+      const data = JSON.parse(JSON.stringify({ requests: toRaw(requests.value), tabs: toRaw(tabs.value) }))
+      chrome.storage.session?.set({ [HISTORY_KEY]: data }).catch((e) => console.warn('ProxMux: monitor history not saved', e))
+    }, SAVE_DELAY_MS)
+  }
+
+  // Restore before live requests arrive; any that arrive first are kept after the saved ones
+  const restored = (async () => {
+    try {
+      const saved = (await chrome.storage.session?.get(HISTORY_KEY))?.[HISTORY_KEY]
+      if (!saved) return
+      const live = requests.value
+      const seen = new Set(live.map((r) => r.id))
+      requests.value = [...(saved.requests || []).filter((r) => !seen.has(r.id)), ...live].slice(-historyLimit.value)
+      tabs.value = { ...(saved.tabs || {}), ...tabs.value }
+      // Tabs closed while the monitor was away
+      await Promise.all(
+        Object.keys(tabs.value).map((id) =>
+          chrome.tabs.get(Number(id)).catch(() => {
+            tabs.value[id] = { ...tabs.value[id], closed: true }
+          })
+        )
+      )
+    } catch (e) {
+      console.warn('ProxMux: monitor history not restored', e)
+    }
+  })()
 
   function getHostname(url) {
     if (!url) return ''
@@ -49,6 +86,7 @@ export function useMonitorData(historyLimit, matchFn) {
         closed: existing.closed ?? false
       }
     }
+    scheduleSave()
   }
 
   async function addRequest(request) {
@@ -67,10 +105,11 @@ export function useMonitorData(historyLimit, matchFn) {
     if (!isHttp && request.type !== 'main_frame' && !tabs.value[request.tabId]) {
       return // Drop background noise from non-HTTP idle tabs
     }
-    const { rule, proxy, ruleSource } = matchFn(request.url)
+    const { rule, proxy, ruleSource, wholeProfile } = matchFn(request.url)
     request.matchedRule = rule
     request.proxyUsed = proxy
     request.ruleSource = ruleSource
+    request.wholeProfile = !!wholeProfile
     request.domain = getHostname(request.url)
 
     requests.value.push(request)
@@ -91,6 +130,7 @@ export function useMonitorData(historyLimit, matchFn) {
     while (requests.value.length > historyLimit.value) {
       requests.value.shift()
     }
+    scheduleSave()
   }
 
   function updateRequest(requestId, updates) {
@@ -102,6 +142,7 @@ export function useMonitorData(historyLimit, matchFn) {
         newRequest.duration = Math.round(newRequest.endTime - newRequest.startTime)
       }
       requests.value[index] = newRequest
+      scheduleSave()
     }
   }
 
@@ -133,6 +174,7 @@ export function useMonitorData(historyLimit, matchFn) {
       requests.value = []
       tabs.value = {}
     }
+    scheduleSave()
   }
 
   // When a tracked tab finishes loading, refresh its title/URL.
@@ -150,6 +192,7 @@ export function useMonitorData(historyLimit, matchFn) {
   function onTabRemoved(tabId) {
     if (tabs.value[tabId]) {
       tabs.value[tabId] = { ...tabs.value[tabId], closed: true }
+      scheduleSave()
     }
   }
   chrome.tabs.onRemoved.addListener(onTabRemoved)
@@ -161,9 +204,11 @@ export function useMonitorData(historyLimit, matchFn) {
 
   watch(historyLimit, (newLimit) => {
     while (requests.value.length > newLimit) requests.value.shift()
+    scheduleSave()
   })
 
   return {
+    restored,
     requests,
     tabs,
     handleMessage,

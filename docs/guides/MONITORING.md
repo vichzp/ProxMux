@@ -8,13 +8,16 @@ The Request Monitor is a full-screen analysis tool providing a live feed of brow
 
 ### Log Details
 
+It records requests whenever **Request Monitor** is on in General Settings, whatever the active profile. Under a policy each request shows the rule it matched; under a single proxy, a group, a PAC script, Direct or System it shows **Active profile**.
+
 The monitor displays the following for every request:
 
 - **Method & Status**: (e.g., GET 200, POST 404).
-- **Domain & IP**: Target hostname and the actual request service IP address (if a proxy is used, this may be the proxy server address).
+- **URL**: The full URL with its host highlighted. Click the host to copy the domain, anywhere else on the URL to copy the whole URL.
+- **IP**: The actual request service IP address (if a proxy is used, this may be the proxy server address).
 - **Duration**: Total connection time.
 - **Proxy Node**: The specific Proxy Host or Group utilized.
-- **Rule Source**: Identification of the triggering rule (Wildcard, Regex, or RuleSet).
+- **Pattern**: The rule that matched (Wildcard, Regex, IP or RuleSet), Default for a policy's fallback, or Active profile outside a policy.
 
 ### Advanced Filtering & Management
 

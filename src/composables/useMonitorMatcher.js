@@ -12,21 +12,27 @@ export function useMonitorMatcher() {
   const ipTags = ref({})
   const expandedRules = ref([])
 
+  const activeProfileId = ref('')
+  const pacs = ref({})
+
   async function loadMatcherConfig() {
     try {
       const config = await loadConfig()
       const activeId = config.activeProfileId
+      activeProfileId.value = activeId || 'direct'
+      proxies.value = config.proxies || {}
+      proxyGroups.value = config.proxyGroups || {}
+      pacs.value = config.pacs || {}
+      ipTags.value = config.ipTags || {}
+      currentPolicy.value = null
+      expandedRules.value = []
 
       if (config.policies?.[activeId]) {
         currentPolicy.value = config.policies[activeId]
-        proxies.value = config.proxies || {}
-        proxyGroups.value = config.proxyGroups || {}
-        ipTags.value = config.ipTags || {}
 
         const sessionData = await chrome.storage.session.get('tempRules')
         tempRules.value = sessionData?.tempRules || []
 
-        expandedRules.value = []
         if (currentPolicy.value.rules) {
           for (const rule of currentPolicy.value.rules) {
             if (rule.type === 'divider' || rule.valid === false) continue
@@ -118,6 +124,8 @@ export function useMonitorMatcher() {
   function getProxyName(proxyId) {
     if (!proxyId || proxyId === 'direct') return 'Direct'
     if (proxyId === 'reject') return 'Reject'
+    if (proxyId === 'system') return 'System Proxy'
+    if (pacs.value[proxyId]) return pacs.value[proxyId].name || 'PAC'
 
     // Check individual proxies
     if (proxies.value[proxyId]) {
@@ -137,7 +145,10 @@ export function useMonitorMatcher() {
   }
 
   function matchRule(url) {
-    if (!currentPolicy.value) return { rule: null, proxy: null, ruleSource: null }
+    // Not a policy: every request goes to the active profile itself
+    if (!currentPolicy.value) {
+      return { rule: null, proxy: getProxyName(activeProfileId.value), ruleSource: null, wholeProfile: true }
+    }
 
     try {
       const urlObj = new URL(url)
