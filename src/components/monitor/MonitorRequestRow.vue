@@ -169,7 +169,7 @@ const getStatusClass = (status) => {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-url-host) 45%, transparent);
 }
 .request-url:has(.url-rest:hover) .url-seg {
-  background: rgba(var(--bs-primary-rgb), 0.22);
+  background: var(--ui-url-hover);
 }
 .request-url:has(.url-rest:hover) .url-seg:not(:first-child) {
   border-top-left-radius: 0;

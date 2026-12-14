@@ -94,6 +94,7 @@
   --ui-radio-border: #d1d9e0;
   --ui-nav-active-bg: #eff2f5;
   --ui-url-host: #bc4c00; /* monitor: host part of a URL */
+  --ui-url-hover: rgba(9, 105, 218, 0.22); /* monitor: whole-URL hover */
   --ui-nav-text: #25292e; /* sidebar labels: near fg-default for contrast */
   --ui-notification-bg: #25292e;
   --ui-backdrop: #000; /* Modal backdrop */
@@ -203,6 +204,7 @@
   --ui-radio-border: #656c76;
   --ui-nav-active-bg: #262c36;
   --ui-url-host: #ffa657;
+  --ui-url-hover: rgba(68, 147, 248, 0.38);
   --ui-nav-text: #d1d7e0;
   --ui-notification-bg: #151b23;
 
