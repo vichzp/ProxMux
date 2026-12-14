@@ -108,7 +108,7 @@ body {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Phone layout (below 768 px)                                                */
+/* Narrow layouts: tab drawer below 1400 px, cards below 1080 px, phones below 768 px */
 /* -------------------------------------------------------------------------- */
 
 .mon-backdrop,
@@ -121,25 +121,13 @@ body {
   padding: 0;
 }
 
-@media (max-width: 767.98px) {
+/* The tab list needs 320 px beside a table that needs about 1050 px. Below that it becomes a
+   drawer behind the ☰ button, so the results never scroll sideways. */
+@media (max-width: 1399.98px) {
+
   html,
   body {
     min-width: 0;
-  }
-
-  /* Header: title row, then history and search */
-  .monitor-header {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem !important;
-  }
-  .monitor-header-tools {
-    width: 100%;
-    gap: 0.5rem !important;
-  }
-  .monitor-search {
-    width: auto !important;
-    max-width: none !important;
   }
 
   /* Tab list as a slide-over drawer */
@@ -178,6 +166,10 @@ body {
     pointer-events: auto;
   }
 
+}
+
+/* Too narrow for the table itself: requests become cards */
+@media (max-width: 1079.98px) {
   /* Requests as two-line cards: URL on top; pattern, proxy, method, status, duration below.
      Tapping a card adds its time and IP. */
   .monitor-table-head {
@@ -235,4 +227,23 @@ body {
     order: 8;
     color: var(--ui-text-secondary) !important;
   }
+}
+
+/* Phones: stack the header */
+@media (max-width: 767.98px) {
+  /* Header: title row, then history and search */
+  .monitor-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem !important;
+  }
+  .monitor-header-tools {
+    width: 100%;
+    gap: 0.5rem !important;
+  }
+  .monitor-search {
+    width: auto !important;
+    max-width: none !important;
+  }
+
 }
