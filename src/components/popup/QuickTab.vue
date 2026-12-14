@@ -74,7 +74,7 @@
         <button
           @click="$emit('confirm')"
           :disabled="modelValue.length === 0"
-          class="px-3 py-2 text-xs font-medium ui-button-primary rounded-lg shadow-primary-lg transition-colors border-0"
+          class="px-3 py-2 text-xs font-medium ui-button-primary rounded-lg transition-colors border-0"
         >
           {{ $t('btnConfirm') }}
         </button>
