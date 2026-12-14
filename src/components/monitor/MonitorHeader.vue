@@ -71,5 +71,20 @@ defineProps({
 defineEmits(['update:historyLimit', 'update:searchQuery'])
 
 const inPanel = new URLSearchParams(location.search).has('panel')
-const openFull = () => chrome.tabs.create({ url: chrome.runtime.getURL('src/monitor/index.html') })
+// Open the full page, then close the panel. Firefox's close() must run straight from the click.
+const openFull = async () => {
+  const url = chrome.runtime.getURL('src/monitor/index.html')
+  const sidebar = globalThis.browser?.sidebarAction
+  if (sidebar?.close && !chrome.sidePanel) {
+    chrome.tabs.create({ url }) // dispatched before the sidebar unloads
+    sidebar.close()
+    return
+  }
+  const tab = await chrome.tabs.create({ url })
+  if (chrome.sidePanel?.close) {
+    chrome.sidePanel.close({ windowId: tab.windowId }).catch(() => window.close())
+  } else if (chrome.sidePanel) {
+    window.close() // Chrome before 141: a side panel page closing itself closes the panel
+  }
+}
 </script>
