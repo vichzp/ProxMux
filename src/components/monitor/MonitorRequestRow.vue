@@ -1,62 +1,13 @@
 <template>
   <div
     class="request-row d-flex align-items-center gap-3 px-4 py-2 border-bottom font-mono text-xs"
-    style="min-width: max-content"
+    style="min-width: 1050px"
   >
     <div style="width: 80px" class="ui-text-primary flex-shrink-0">
       {{ formatTime(request.startTime) }}
     </div>
-    <div
-      style="width: 180px"
-      class="text-truncate ui-text-primary d-flex align-items-center flex-shrink-0"
-      :title="ruleLabel"
-    >
-      <template v-if="request.ruleSource">
-        <i
-          class="bi bi-diagram-3 me-2 ui-text-tertiary"
-          :title="request.ruleSource"
-          style="cursor: pointer"
-        ></i>
-      </template>
-      <span class="text-truncate" :class="{ 'ui-text-tertiary': request.wholeProfile }">{{ ruleLabel }}</span>
-    </div>
-    <div style="width: 120px" class="ui-text-primary flex-shrink-0" :title="request.proxyUsed">
-      <span v-if="request.proxyUsed" class="ui-tag ui-tag-default">{{ request.proxyUsed }}</span>
-      <span v-else class="ui-text-primary">-</span>
-    </div>
-    <div
-      style="width: 140px"
-      class="text-truncate ui-text-primary d-flex align-items-center gap-2 flex-shrink-0 cursor-copy"
-      :title="request.ip || '-'"
-      @click="$emit('copy', request.ip)"
-    >
-      <span v-if="request.fromCache" class="ui-text-tertiary" :title="$t('lblFromCache')">
-        <i class="bi bi-database-fill-check"></i>
-      </span>
-      <span>{{ getIpDisplay(request.ip) }}</span>
-    </div>
-    <div style="width: 70px" class="text-end ui-text-primary flex-shrink-0">
-      {{ request.duration ? `${request.duration}ms` : '-' }}
-    </div>
-    <div style="width: 60px" class="flex-shrink-0">
-      <span class="ui-tag ui-tag-default" :class="getMethodClass(request.method)">{{
-        request.method
-      }}</span>
-    </div>
-    <div style="width: 60px" class="flex-shrink-0">
-      <span
-        v-if="request.status"
-        class="ui-tag ui-tag-default"
-        :class="getStatusClass(request.status)"
-      >
-        {{ request.status }}
-      </span>
-      <span v-else class="ui-tag ui-tag-warning">
-        <i class="bi bi-arrow-repeat"></i>
-      </span>
-    </div>
     <!-- URL, with the host highlighted: click the host to copy it, anywhere else to copy the URL -->
-    <div class="request-url text-truncate flex-shrink-0" style="width: 480px">
+    <div class="request-url text-truncate" style="flex: 1 1 0; min-width: 240px">
       <span
         v-if="urlParts.host"
         class="url-seg url-rest"
@@ -75,6 +26,56 @@
         @click="$emit('copy', request.url)"
         >{{ urlParts.host ? urlParts.after : request.url }}</span
       >
+    </div>
+
+    <div
+      style="width: 150px"
+      class="text-truncate ui-text-primary d-flex align-items-center flex-shrink-0"
+      :title="ruleLabel"
+    >
+      <template v-if="request.ruleSource">
+        <i
+          class="bi bi-diagram-3 me-2 ui-text-tertiary"
+          :title="request.ruleSource"
+          style="cursor: pointer"
+        ></i>
+      </template>
+      <span class="text-truncate" :class="{ 'ui-text-tertiary': request.wholeProfile }">{{ ruleLabel }}</span>
+    </div>
+    <div style="width: 120px" class="ui-text-primary flex-shrink-0" :title="request.proxyUsed">
+      <span v-if="request.proxyUsed" class="ui-tag ui-tag-default">{{ request.proxyUsed }}</span>
+      <span v-else class="ui-text-primary">-</span>
+    </div>
+    <div
+      style="width: 120px"
+      class="text-truncate ui-text-primary d-flex align-items-center gap-2 flex-shrink-0 cursor-copy"
+      :title="request.ip || '-'"
+      @click="$emit('copy', request.ip)"
+    >
+      <span v-if="request.fromCache" class="ui-text-tertiary" :title="$t('lblFromCache')">
+        <i class="bi bi-database-fill-check"></i>
+      </span>
+      <span>{{ getIpDisplay(request.ip) }}</span>
+    </div>
+    <div style="width: 60px" class="flex-shrink-0">
+      <span class="ui-tag ui-tag-default" :class="getMethodClass(request.method)">{{
+        request.method
+      }}</span>
+    </div>
+    <div style="width: 60px" class="flex-shrink-0">
+      <span
+        v-if="request.status"
+        class="ui-tag ui-tag-default"
+        :class="getStatusClass(request.status)"
+      >
+        {{ request.status }}
+      </span>
+      <span v-else class="ui-tag ui-tag-warning">
+        <i class="bi bi-arrow-repeat"></i>
+      </span>
+    </div>
+    <div style="width: 70px" class="text-end ui-text-primary flex-shrink-0">
+      {{ request.duration ? `${request.duration}ms` : '-' }}
     </div>
   </div>
 </template>
