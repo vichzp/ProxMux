@@ -6,12 +6,20 @@
   "description": "__MSG_extDesc__",
   "action": {
     "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "src/assets/icons/proxmux/proxmux-16.png",
+      "32": "src/assets/icons/proxmux/proxmux-32.png",
+      "48": "src/assets/icons/proxmux/proxmux-48.png"
+    },
     "default_title": "__MSG_extName__"
   },
   "icons": {
-    "16": "src/assets/icons/light/ripple-icon-light-16x16-blurred-whitebg.png",
-    "64": "src/assets/icons/light/ripple-icon-light-64x64-blurred-whitebg.png",
-    "128": "src/assets/icons/light/ripple-icon-light-128x128-blurred-whitebg.png"
+    "16": "src/assets/icons/proxmux/proxmux-16.png",
+    "32": "src/assets/icons/proxmux/proxmux-32.png",
+    "48": "src/assets/icons/proxmux/proxmux-48.png",
+    "64": "src/assets/icons/proxmux/proxmux-64.png",
+    "128": "src/assets/icons/proxmux/proxmux-128.png",
+    "256": "src/assets/icons/proxmux/proxmux-256.png"
   },
   "options_ui": {
     "page": "src/options/index.html",
