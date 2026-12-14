@@ -17,6 +17,10 @@
         @dragstart="$emit('dragstart', $event)"
         @dragend="$emit('dragend')"
       ></i>
+      <span class="reorder-btns">
+        <button type="button" class="reorder-btn" :disabled="isFirst" :aria-label="$t('btnMoveUp')" @click="$emit('move', -1)"><i class="bi bi-chevron-up"></i></button>
+        <button type="button" class="reorder-btn" :disabled="isLast" :aria-label="$t('btnMoveDown')" @click="$emit('move', 1)"><i class="bi bi-chevron-down"></i></button>
+      </span>
     </div>
 
     <div style="width: 8%" class="mrow-toggle d-flex justify-content-center pt-1">
@@ -143,6 +147,8 @@
 import ProxySelect from '../proxy/ProxySelect.vue'
 
 const props = defineProps({
+  isFirst: Boolean,
+  isLast: Boolean,
   rule: Object,
   dragOver: Boolean,
   isDuplicate: Boolean,
@@ -153,6 +159,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits([
+  'move',
   'update:rule',
   'dragstart',
   'dragover',

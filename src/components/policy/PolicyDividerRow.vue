@@ -17,6 +17,10 @@
         @dragstart="$emit('dragstart', $event)"
         @dragend="$emit('dragend')"
       ></i>
+      <span class="reorder-btns">
+        <button type="button" class="reorder-btn" :disabled="isFirst" :aria-label="$t('btnMoveUp')" @click="$emit('move', -1)"><i class="bi bi-chevron-up"></i></button>
+        <button type="button" class="reorder-btn" :disabled="isLast" :aria-label="$t('btnMoveDown')" @click="$emit('move', 1)"><i class="bi bi-chevron-down"></i></button>
+      </span>
     </div>
     <div class="flex-1 d-flex align-items-center gap-2">
       <div style="flex: 1; height: 1px; border-top: 1px solid var(--ui-border)"></div>
@@ -69,6 +73,8 @@
 import { ref, watch, nextTick } from 'vue'
 
 const props = defineProps({
+  isFirst: Boolean,
+  isLast: Boolean,
   rule: Object,
   dragOver: Boolean,
   isEditing: Boolean,
@@ -76,6 +82,7 @@ const props = defineProps({
 })
 
 defineEmits([
+  'move',
   'dragstart',
   'dragover',
   'drop',

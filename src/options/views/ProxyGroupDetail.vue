@@ -109,6 +109,10 @@
                   @dragstart="handleDragStart($event, index)"
                   @dragend="handleDragEnd"
                 ></i>
+                <span class="reorder-btns">
+                  <button type="button" class="reorder-btn" :disabled="index === 0" :aria-label="$t('btnMoveUp')" @click="moveItem(index, -1)"><i class="bi bi-chevron-up"></i></button>
+                  <button type="button" class="reorder-btn" :disabled="index === proxyGroup.proxies.length - 1" :aria-label="$t('btnMoveDown')" @click="moveItem(index, 1)"><i class="bi bi-chevron-down"></i></button>
+                </span>
               </div>
               <div style="width: 8%" class="mrow-toggle text-xs ui-text-secondary font-monospace">
                 {{ index + 1 }}
@@ -326,6 +330,7 @@ const {
   handleDragOver,
   handleDrop,
   handleDragEnd,
+  moveItem,
   getProxyName,
   getProxyAddress,
   getProxyColor

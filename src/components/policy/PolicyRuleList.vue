@@ -54,6 +54,9 @@
             :dragOver="dragOverIndex === index"
             :isEditing="editingDividerIndex === index"
             v-model:editingLabel="editingDividerLabel"
+            :isFirst="index === 0"
+            :isLast="index === localRules.length - 1"
+            @move="moveItem(index, $event)"
             @dragstart="handleDragStart($event, index)"
             @dragover="handleDragOver($event, index)"
             @drop="handleDrop($event, index)"
@@ -75,6 +78,9 @@
             :proxies="!isReject ? config?.proxies : undefined"
             :proxyGroups="!isReject ? config?.proxyGroups : undefined"
             @update:rule="localRules[index] = $event"
+            :isFirst="index === 0"
+            :isLast="index === localRules.length - 1"
+            @move="moveItem(index, $event)"
             @dragstart="handleDragStart($event, index)"
             @dragover="handleDragOver($event, index)"
             @drop="handleDrop($event, index)"
@@ -239,7 +245,8 @@ const {
   handleDragStart,
   handleDragOver,
   handleDrop,
-  handleDragEnd
+  handleDragEnd,
+  moveItem
 } = usePolicyRules(localRules, {
   defaultProxyId: props.isReject ? 'reject' : 'direct',
   onRuleSetFetched: async (rule, index) => {

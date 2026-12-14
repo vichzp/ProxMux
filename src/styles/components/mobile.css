@@ -2,6 +2,34 @@
 /* Phone and narrow-window layout (below Bootstrap's md breakpoint, 768 px)    */
 /* -------------------------------------------------------------------------- */
 
+/* Up/down reorder arrows: only on phones and touch screens, where dragging is unreliable */
+.reorder-btns {
+  display: none;
+}
+.reorder-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ui-text-secondary);
+  min-width: 32px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+.reorder-btn:disabled {
+  opacity: 0.3;
+}
+.reorder-btn:not(:disabled):active {
+  background: var(--ui-bg-active);
+}
+@media (max-width: 767.98px), (hover: none) and (pointer: coarse) {
+  .reorder-btns {
+    display: inline-flex;
+  }
+}
+
 /* Drawer pieces are inert on wide screens */
 .nav-backdrop,
 .nav-toggle {
