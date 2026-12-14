@@ -1,3 +1,5 @@
+// Must stay the first import: registers Firefox's proxy.onRequest before anything else runs
+import { applyFirefoxProfile, resetFirefoxProxy } from './firefoxProxy'
 import { DEFAULT_CONFIG } from '../common/config'
 import { loadConfig, saveConfig, syncFromCloud } from '../common/storage'
 import { createProxyConfig, collectProxyCredentials } from '../common/proxy_config'
@@ -15,6 +17,11 @@ import {
 // Store proxy authentication credentials
 // Map structure: "host:port" -> { username, password }
 let proxyAuthMap = {}
+
+async function resetToSystem() {
+  if (__FIREFOX__) resetFirefoxProxy()
+  else await chrome.proxy.settings.set({ value: { mode: 'system' }, scope: 'regular' })
+}
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(async (details) => {
@@ -147,7 +154,7 @@ async function applyProxySettings(config) {
 
   if (!profile) {
     console.warn(`Oasis: Active profile '${activeId}' not found. Falling back to system.`)
-    await chrome.proxy.settings.set({ value: { mode: 'system' }, scope: 'regular' })
+    await resetToSystem()
     return
   }
 
@@ -170,7 +177,7 @@ async function applyProxySettings(config) {
   try {
     if (!proxyConfig) {
       console.warn('Oasis: Generated proxy config is invalid. Falling back to system.')
-      await chrome.proxy.settings.set({ value: { mode: 'system' }, scope: 'regular' })
+      await resetToSystem()
       return
     }
 
@@ -182,8 +189,11 @@ async function applyProxySettings(config) {
       console.log(`Oasis: Configured authentication for ${credCount} proxy server(s)`)
     }
 
-    // Apply to Chrome
-    await chrome.proxy.settings.set({ value: proxyConfig, scope: 'regular' })
+    if (__FIREFOX__) {
+      applyFirefoxProfile(profile, config, proxyAuthMap)
+    } else {
+      await chrome.proxy.settings.set({ value: proxyConfig, scope: 'regular' })
+    }
     console.log('Oasis: Proxy settings applied successfully.', proxyConfig)
 
     // Update Extension Badge
@@ -193,6 +203,19 @@ async function applyProxySettings(config) {
 
     await chrome.action.setBadgeText({ text: shortName })
     await chrome.action.setBadgeBackgroundColor({ color: color })
+
+    // Firefox MV3 treats host permissions as optional: without them proxy.onRequest never
+    // fires and nothing is proxied. Flag it on the badge until the user grants access.
+    if (__FIREFOX__) {
+      if (await chrome.permissions.contains({ origins: ['<all_urls>'] })) {
+        await chrome.action.setTitle({ title: chrome.i18n.getMessage('extName') })
+      } else {
+        console.warn('ProxMux: host permission not granted; requests are not being routed')
+        await chrome.action.setBadgeText({ text: '!' })
+        await chrome.action.setBadgeBackgroundColor({ color: '#dc2626' })
+        await chrome.action.setTitle({ title: 'ProxMux needs access to all sites to route traffic' })
+      }
+    }
   } catch (err) {
     console.error('Oasis: Failed to apply proxy settings:', err)
   }
@@ -280,3 +303,21 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 })
 
 // The Request Monitor initializes on import
+
+// Firefox event pages can be unloaded and woken without onStartup/onInstalled, and the
+// onRequest listener waits for routing state, so rebuild it every time this script loads.
+if (__FIREFOX__) {
+  loadConfig()
+    .then((config) => applyProxySettings(config))
+    .catch((e) => {
+      console.error('ProxMux: initial proxy apply failed; using system settings', e)
+      resetFirefoxProxy()
+    })
+}
+
+// Re-check the Firefox host-permission badge when the user grants or revokes access.
+if (__FIREFOX__) {
+  const reapply = () => loadConfig().then((config) => applyProxySettings(config))
+  chrome.permissions.onAdded.addListener(reapply)
+  chrome.permissions.onRemoved.addListener(reapply)
+}

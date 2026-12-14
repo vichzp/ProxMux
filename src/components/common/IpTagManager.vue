@@ -15,7 +15,7 @@
     <div class="ui-card rounded-xl border divide-y divide-border shadow-sm overflow-hidden">
       <!-- Header -->
       <div class="ui-card-header">
-        <div style="width: 50%" class="px-2">{{ $t('colIp') }}</div>
+        <div style="width: 50%" class="px-2">{{ $t('colIpAddress') }}</div>
         <div style="width: 40%" class="px-2">{{ $t('colTag') }}</div>
         <div style="width: 10%" class="text-center">{{ $t('colAction') }}</div>
       </div>

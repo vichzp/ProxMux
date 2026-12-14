@@ -33,4 +33,5 @@ dist.zip
 
 # ESLint
 .eslintcache
-
+dist-firefox
+web-ext-artifacts

@@ -4,7 +4,7 @@ import pluginVue from 'eslint-plugin-vue'
 export default [
   // 0. Ignore patterns (replaces .eslintignore)
   {
-    ignores: ['dist/**', 'node_modules/**', '**/*.min.js', 'dist-options/**']
+    ignores: ['dist/**', 'node_modules/**', '**/*.min.js', 'dist-options/**', 'dist-firefox/**']
   },
 
   // 1. Include base recommended configs
@@ -18,7 +18,8 @@ export default [
       globals: {
         ...globals.node,
         ...globals.webextensions,
-        ...globals.browser
+        ...globals.browser,
+        __FIREFOX__: 'readonly'
       }
     },
     rules: {

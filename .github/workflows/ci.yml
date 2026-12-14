@@ -17,3 +17,5 @@ jobs:
       - run: npm ci
       - run: npx vitest run
       - run: npm run build
+      - run: npm run build:firefox
+      - run: npx --yes web-ext@10 lint --source-dir dist-firefox --self-hosted

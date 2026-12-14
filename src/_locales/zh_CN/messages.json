@@ -84,7 +84,7 @@
   "lblIpTags": { "message": "IP 标签" },
   "descIpTags": { "message": "为 IP 地址设置易记的标签。" },
   "btnAddTag": { "message": "添加标签" },
-  "colIp": { "message": "IP 地址" },
+  "colIpAddress": { "message": "IP 地址" },
   "colTag": { "message": "标签名称" },
   "colAction": { "message": "操作" },
   "noTags": { "message": "暂无标签。" },

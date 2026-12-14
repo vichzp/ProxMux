@@ -207,6 +207,12 @@ const openOptions = () =>
     : window.open(chrome.runtime.getURL('options.html'))
 const openMonitor = () => window.open(chrome.runtime.getURL('src/monitor/index.html'))
 const openSidePanel = async () => {
+  if (!chrome.sidePanel?.open && globalThis.browser?.sidebarAction?.open) {
+    // Firefox desktop: the side panel page is the sidebar. open() must run before any await,
+    // or Firefox no longer treats it as a user action.
+    globalThis.browser.sidebarAction.open().finally(() => window.close())
+    return
+  }
   const windowId = (await chrome.windows.getCurrent()).id
   if (chrome.sidePanel?.open) {
     await chrome.sidePanel.open({ windowId })
