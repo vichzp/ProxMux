@@ -11,8 +11,6 @@
       :isDark="isDark"
       :darkIconUrl="darkIconUrl"
       :lightIconUrl="lightIconUrl"
-      :darkBrandUrl="darkBrandUrl"
-      :lightBrandUrl="lightBrandUrl"
       v-model:historyLimit="historyLimit"
       v-model:searchQuery="searchQuery"
     />
@@ -146,8 +144,7 @@ const notificationType = ref('')
 let notificationTimer = null
 
 // Initialize Composables
-const { isDark, applyTheme, darkIconUrl, lightIconUrl, darkBrandUrl, lightBrandUrl } =
-  useMonitorTheme()
+const { isDark, applyTheme, darkIconUrl, lightIconUrl } = useMonitorTheme()
 const { ipTags, loadMatcherConfig, matchRule } = useMonitorMatcher()
 const { requests, tabs, handleMessage, clearRequests, getHostname } = useMonitorData(
   historyLimit,

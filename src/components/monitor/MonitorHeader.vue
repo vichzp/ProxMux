@@ -6,10 +6,10 @@
     <div class="d-flex align-items-center gap-3">
       <img
         :src="isDark ? darkIconUrl : lightIconUrl"
-        alt="Oasis"
+        alt="ProxMux"
         style="width: 32px; height: 32px"
       />
-      <img :src="isDark ? darkBrandUrl : lightBrandUrl" alt="Oasis Proxy" style="height: 32px" />
+      <span class="fw-bold fs-4 ui-text-primary">ProxMux</span>
     </div>
 
     <div class="d-flex align-items-center gap-3">
@@ -52,8 +52,6 @@ defineProps({
   isDark: Boolean,
   darkIconUrl: String,
   lightIconUrl: String,
-  darkBrandUrl: String,
-  lightBrandUrl: String,
   historyLimit: Number,
   searchQuery: String
 })

@@ -31,17 +31,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await updateContextMenus(config)
   await updateMonitoringState()
 
-  // Determine language for changelog redirect
-  let lang = config?.ui?.language || 'auto'
-  if (lang === 'auto') {
-    lang = chrome.i18n.getUILanguage()
-  }
 
   // Open changelog on install or update
-  const CHANGELOG_URL_EN = 'https://github.com/oasis-proxy/oasis/wiki/Changelog'
-  const CHANGELOG_URL_ZH = 'https://github.com/oasis-proxy/oasis/wiki/ZH-Changelog'
-
-  const targetUrl = lang.startsWith('zh') ? CHANGELOG_URL_ZH : CHANGELOG_URL_EN
+  // ProxMux keeps one changelog (GitHub releases) for all languages
+  const targetUrl = 'https://github.com/vichzp/proxmux/releases'
 
   if (details.reason === 'install' || details.reason === 'update') {
     if (import.meta.env.MODE !== 'development') {

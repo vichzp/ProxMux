@@ -1,18 +1,13 @@
-# Oasis - Smart Browser Proxy Manager
+# ProxMux - Proxy Router for Chromium and Firefox
 
-[English] | [**中文版**](README_zh.md)
+ProxMux is a fork of [Oasis](https://github.com/oasis-proxy/oasis) by the oasis-proxy authors, licensed under GPL-3.0 like the original. It adds work towards:
 
-Oasis is a modern, high-performance browser extension designed to give you complete control over your network traffic with advanced routing, monitoring, and synchronization features.
+- Firefox support (desktop and Android) through `proxy.onRequest`
+- A mobile-friendly configuration screen
+- Health-checked proxy groups that skip unreachable members (e.g. a SOCKS proxy only reachable over a VPN)
+- WebDAV and S3 sync
 
----
-
-## Store Release
-
-Oasis is now published in the Microsoft Edge Add-ons Store and the Chrome Web Store.
-
-[![Supported Browsers](https://img.shields.io/badge/Supported%20Browsers-Chrome%20%7C%20Edge-orange?style=flat)]()
-
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/oasis-proxy/oasis)](https://github.com/oasis-proxy/oasis/releases) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/acclmfofilomofphlgfbkhheoakkannc)](https://chromewebstore.google.com/detail/oasis-proxy-2/acclmfofilomofphlgfbkhheoakkannc) [![Microsoft Edge Add-ons Store](https://img.shields.io/badge/dynamic/json?label=microsoft%20edge%20add-on&query=%24.version&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fjbgfelnbpnjihfedcimphoimjfaeplmc)](https://microsoftedge.microsoft.com/addons/detail/jbgfelnbpnjihfedcimphoimjfaeplmc)
+Upstream documentation below still applies to the shared features.
 
 ---
 

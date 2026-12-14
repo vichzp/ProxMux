@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Oasis Proxy 2",
+    "message": "ProxMux",
     "description": "Extension name"
   },
   "extDesc": {
@@ -8,7 +8,7 @@
     "description": "Extension description"
   },
   "contextMenuQuickAdd": {
-    "message": "Add domain to Oasis",
+    "message": "Add domain to ProxMux",
     "description": "Context menu item to add domain"
   },
   "directConnect": {

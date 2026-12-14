@@ -390,7 +390,7 @@ export function generatePacScriptFromPolicy(
     normal: generateNormalBlock
   }
 
-  let pacContent = `// PAC Script generated from Oasis Policy\n`
+  let pacContent = `// PAC Script generated from ProxMux Policy\n`
   pacContent += `// Generated on: ${new Date().toISOString()}\n\n`
   pacContent += `function FindProxyForURL(url, host) {\n`
 

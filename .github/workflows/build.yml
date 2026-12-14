@@ -22,10 +22,17 @@ jobs:
         run: npm install -g npm@latest
 
       - name: Install dependencies
-        run: npm install || (ls -R /home/runner/.npm/_logs/ && cat /home/runner/.npm/_logs/*.log && exit 1)
+        run: npm ci || (ls -R /home/runner/.npm/_logs/ && cat /home/runner/.npm/_logs/*.log && exit 1)
 
       - name: Build Project
-        run: npm run build:self
+        env:
+          PROXMUX_UPDATE_URL: https://github.com/${{ github.repository }}/releases/latest/download/update.xml
+          EXTENSION_PRIVATE_KEY: ${{ secrets.EXTENSION_PRIVATE_KEY }}
+        run: |
+          # Derive the manifest key (base64 DER public key) from the signing key
+          PROXMUX_EXT_KEY=$(printf '%s\n' "$EXTENSION_PRIVATE_KEY" | openssl rsa -pubout -outform DER 2>/dev/null | base64 -w0)
+          export PROXMUX_EXT_KEY
+          npm run build:self
 
       - name: Restore Private Key
         run: echo "${{ secrets.EXTENSION_PRIVATE_KEY }}" > extension.pem
@@ -43,8 +50,8 @@ jobs:
           echo "Version: $VERSION"
 
           # 3. Define Codebase URL (GitHub Release Asset)
-          # Assuming the CRX will be named 'oasis-proxy-extension.crx' in the release
-          CODEBASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/oasis-proxy-extension.crx"
+          # Assuming the CRX will be named 'proxmux-extension.crx' in the release
+          CODEBASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/proxmux-extension.crx"
 
           # 4. Update update_sample.xml
           # We use a temporary file to avoid inline editing issues
@@ -66,25 +73,25 @@ jobs:
         run: |
           mkdir -p release
           # Move CRX and rename to fixed name for consistency with codebase url
-          mv *.crx release/oasis-proxy-extension.crx
+          mv *.crx release/proxmux-extension.crx
           # Copy update.xml to release
           cp update.xml release/update.xml
 
           cd dist
-          zip -r ../release/oasis-proxy-extension.zip .
+          zip -r ../release/proxmux-extension.zip .
 
           echo "TAG_NAME=${{ github.ref_name }}" >> $GITHUB_OUTPUT
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: oasisproxy-release
+          name: proxmux-release
           path: release/
 
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ github.ref }}
-          name: ${{ format('Oasis-Proxy-{0}', steps.make_release_files.outputs.TAG_NAME) }}
+          name: ${{ format('ProxMux-{0}', steps.make_release_files.outputs.TAG_NAME) }}
           token: ${{ secrets.GITHUB_TOKEN }}
           artifacts: 'release/*'
