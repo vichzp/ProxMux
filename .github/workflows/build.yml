@@ -30,6 +30,12 @@ jobs:
           [ "v$MANIFEST" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match manifest version $MANIFEST"; exit 1; }
           [ -n "${{ secrets.EXTENSION_PRIVATE_KEY }}" ] || { echo "EXTENSION_PRIVATE_KEY secret is not set"; exit 1; }
 
+      - name: Build for the browser stores
+        # Plain build: no manifest key or update_url, which the Chrome Web Store and Edge Add-ons reject
+        run: |
+          npm run build
+          (cd dist && zip -qr "$RUNNER_TEMP/proxmux-chrome-store.zip" .)
+
       - name: Build Project
         env:
           PROXMUX_UPDATE_URL: https://github.com/${{ github.repository }}/releases/latest/download/update.xml
@@ -81,6 +87,7 @@ jobs:
         id: make_release_files
         run: |
           mkdir -p release
+          cp "$RUNNER_TEMP/proxmux-chrome-store.zip" release/
           # Move CRX and rename to fixed name for consistency with codebase url
           mv *.crx release/proxmux-extension.crx
           # Copy update.xml to release
@@ -126,3 +133,15 @@ jobs:
             --approval-timeout 0 \
             --api-key "$AMO_API_KEY" \
             --api-secret "$AMO_API_SECRET"
+
+      - name: Submit to Chrome Web Store
+        # Uploads the store build to the existing item and submits it for review (API v2, service account).
+        # Skipped until CWS_PUBLISHER_ID / CWS_ITEM_ID repo variables and the service account secret exist.
+        continue-on-error: true
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ vars.CWS_ITEM_ID }}
+        run: |
+          if [ -z "$CWS_SERVICE_ACCOUNT_JSON" ] || [ -z "$CWS_PUBLISHER_ID" ] || [ -z "$CWS_ITEM_ID" ]; then echo "Chrome Web Store not configured, skipping"; exit 0; fi
+          node tools/cws-publish.mjs release/proxmux-chrome-store.zip
