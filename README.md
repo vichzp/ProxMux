@@ -35,6 +35,7 @@ ProxMux sends each request through the right proxy based on your rules. It is ga
 npm ci
 npm test -- --run          # unit tests
 npm run build              # Chromium build in dist/
+npm run build:firefox      # Firefox build in dist-firefox/ (the package submitted to AMO)
 ```
 
 ---

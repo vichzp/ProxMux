@@ -109,3 +109,20 @@ jobs:
           name: ${{ format('ProxMux-{0}', steps.make_release_files.outputs.TAG_NAME) }}
           token: ${{ secrets.GITHUB_TOKEN }}
           artifacts: 'release/*'
+
+      - name: Submit to Firefox Add-ons (AMO)
+        # Listed submission of this version to addons.mozilla.org, with the source zip for review.
+        # Skipped when the AMO secrets are absent (forks); a rejection does not undo the GitHub release.
+        continue-on-error: true
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          if [ -z "$AMO_API_KEY" ] || [ -z "$AMO_API_SECRET" ]; then echo "AMO secrets not set, skipping"; exit 0; fi
+          npx --yes web-ext@8 sign \
+            --source-dir dist-firefox \
+            --channel listed \
+            --upload-source-code release/proxmux-source.zip \
+            --approval-timeout 0 \
+            --api-key "$AMO_API_KEY" \
+            --api-secret "$AMO_API_SECRET"
