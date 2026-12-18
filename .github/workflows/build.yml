@@ -144,17 +144,44 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           artifacts: 'release/*'
 
+  # Store submissions wait for a manual approval in the "stores" environment (reviewer: the
+  # maintainer), so the GitHub release build can be installed and checked first. The store
+  # credentials are environment secrets, visible only to this job.
+  stores:
+    needs: [gate, build]
+    if: needs.gate.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    environment: stores
+    env:
+      TAG: ${{ needs.gate.outputs.tag }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Fetch the release files
+        uses: actions/download-artifact@v4
+        with:
+          name: proxmux-release
+          path: release
+
+      - name: Unpack the Firefox package
+        run: mkdir firefox && unzip -q release/proxmux-firefox.zip -d firefox
+
       - name: Submit to Firefox Add-ons (AMO)
         # Listed submission of this version to addons.mozilla.org, with the source zip for review.
-        # Skipped when the AMO secrets are absent (forks); a rejection does not undo the GitHub release.
-        continue-on-error: true
+        # Skipped when the AMO secrets are absent (forks). A failure here doesn't undo the GitHub release.
         env:
           AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
           AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
         run: |
           if [ -z "$AMO_API_KEY" ] || [ -z "$AMO_API_SECRET" ]; then echo "AMO secrets not set, skipping"; exit 0; fi
           npx --yes web-ext@8 sign \
-            --source-dir dist-firefox \
+            --source-dir firefox \
             --channel listed \
             --upload-source-code release/proxmux-source.zip \
             --approval-timeout 0 \
@@ -164,7 +191,6 @@ jobs:
       - name: Submit to Chrome Web Store
         # Uploads the store build to the existing item and submits it for review (API v2, service account).
         # Skipped until CWS_PUBLISHER_ID / CWS_ITEM_ID repo variables and the service account secret exist.
-        continue-on-error: true
         env:
           CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}

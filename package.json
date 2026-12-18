@@ -1,7 +1,7 @@
 {
   "name": "proxmux",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,8 @@
     "test": "vitest",
     "build:firefox": "TARGET=firefox vite build",
     "lint:firefox": "web-ext lint --source-dir dist-firefox",
-    "e2e:firefox": "npm run build:firefox && node tests/e2e-firefox/run.mjs"
+    "e2e:firefox": "npm run build:firefox && node tests/e2e-firefox/run.mjs",
+    "e2e": "npm run build && npm run build:firefox && node tests/e2e/run.mjs --browser chrome --ext dist && node tests/e2e/run.mjs --browser firefox --ext dist-firefox"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",

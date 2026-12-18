@@ -16,18 +16,18 @@
 <script setup>
 // Firefox MV3 treats host permissions as optional; without them nothing is proxied.
 import { ref, onMounted, onUnmounted } from 'vue'
+import { allSitesPermission, hasAllSitesAccess } from '../../common/hostAccess'
 
-const ALL = { origins: ['<all_urls>'] }
 const missing = ref(false)
 
 const check = async () => {
   if (!__FIREFOX__) return
-  missing.value = !(await chrome.permissions.contains(ALL))
+  missing.value = !(await hasAllSitesAccess())
 }
 
 // Must run directly in the click handler: Firefox only allows the request from a user action.
 const grant = () => {
-  chrome.permissions.request(ALL).then(check)
+  chrome.permissions.request(allSitesPermission()).then(check)
 }
 
 onMounted(() => {
