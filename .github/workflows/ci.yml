@@ -22,3 +22,44 @@ jobs:
       - run: npm run build
       - run: npm run build:firefox
       - run: npx --yes web-ext@10 lint --source-dir dist-firefox --self-hosted
+
+  e2e:
+    # Same-repo PRs only, like test-build
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    name: e2e (${{ matrix.browser }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the store packages
+        run: |
+          npm run build
+          npm run build:firefox
+      - name: Build the previous release, for the upgrade test
+        run: |
+          PREV=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          echo "Previous release: $PREV"
+          git worktree add "$RUNNER_TEMP/prev" "$PREV"
+          cd "$RUNNER_TEMP/prev" && npm ci && npm run build && npm run build:firefox
+      - name: Install ${{ matrix.browser }}
+        id: browser
+        run: |
+          OUT=$(npx --yes @puppeteer/browsers install ${{ matrix.browser }}@stable --path "$RUNNER_TEMP/browsers")
+          echo "$OUT"
+          echo "exe=$(echo "$OUT" | tail -n1 | cut -d' ' -f2-)" >> "$GITHUB_OUTPUT"
+      - name: Browser tests
+        run: |
+          EXT=dist; PREV="$RUNNER_TEMP/prev/dist"
+          if [ "${{ matrix.browser }}" = firefox ]; then EXT=dist-firefox; PREV="$RUNNER_TEMP/prev/dist-firefox"; fi
+          node tests/e2e/run.mjs --browser ${{ matrix.browser }} --ext "$EXT" --prev "$PREV" --exe "${{ steps.browser.outputs.exe }}"
