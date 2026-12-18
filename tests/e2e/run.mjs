@@ -68,7 +68,8 @@ try {
       headless: true,
       pipe: true,
       enableExtensions: true,
-      args: ['--no-first-run', '--disable-features=HttpsUpgrades']
+      // Ubuntu 24.04 (GitHub runners) blocks the user namespaces Chrome's sandbox needs
+      args: ['--no-first-run', '--disable-features=HttpsUpgrades', ...(process.env.CI ? ['--no-sandbox'] : [])]
     })
     await browser.installExtension(extDir)
     const sw = await browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'))
