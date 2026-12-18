@@ -1,16 +1,42 @@
 name: Build and Package Browser Extension
 
+# Releases come only from main: a merge whose manifest version has no tag yet builds, tags vX.Y.Z,
+# publishes the GitHub release and submits to the stores. Other merges to main do nothing here.
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  build:
+  gate:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          TAG="v$(node -p "require('./src/manifest.json').version")"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"; echo "$TAG already released; nothing to do"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"; echo "Releasing $TAG"
+          fi
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.gate.outputs.tag }}
 
     steps:
       - name: Checkout Repository
@@ -24,11 +50,12 @@ jobs:
       - name: Install dependencies
         run: npm ci || (ls -R /home/runner/.npm/_logs/ && cat /home/runner/.npm/_logs/*.log && exit 1)
 
-      - name: Check tag matches manifest version
+      - name: Check signing key
         run: |
-          MANIFEST=$(node -p "require('./src/manifest.json').version")
-          [ "v$MANIFEST" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match manifest version $MANIFEST"; exit 1; }
           [ -n "${{ secrets.EXTENSION_PRIVATE_KEY }}" ] || { echo "EXTENSION_PRIVATE_KEY secret is not set"; exit 1; }
+
+      - name: Unit tests
+        run: npx vitest run
 
       - name: Build for the browser stores
         # Plain build: no manifest key or update_url, which the Chrome Web Store and Edge Add-ons reject
@@ -60,13 +87,13 @@ jobs:
           EXT_ID=$(node tools/generate_key.cjs extension.pem | grep "Extension ID:" | awk '{print $3}')
           echo "Calculated Extension ID: $EXT_ID"
 
-          # 2. Get Version from ref (e.g. v2.0.1 -> 2.0.1)
-          VERSION=${GITHUB_REF_NAME#v}
+          # 2. Version from the release tag (v2.0.1 -> 2.0.1)
+          VERSION=${TAG#v}
           echo "Version: $VERSION"
 
           # 3. Define Codebase URL (GitHub Release Asset)
           # Assuming the CRX will be named 'proxmux-extension.crx' in the release
-          CODEBASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/proxmux-extension.crx"
+          CODEBASE_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/proxmux-extension.crx"
 
           # 4. Update update_sample.xml
           # We use a temporary file to avoid inline editing issues
@@ -101,7 +128,6 @@ jobs:
           # Source bundle for AMO review (it rebuilds minified code from source)
           git archive --format=zip -o release/proxmux-source.zip HEAD
 
-          echo "TAG_NAME=${{ github.ref_name }}" >> $GITHUB_OUTPUT
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
@@ -112,8 +138,9 @@ jobs:
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:
-          tag: ${{ github.ref }}
-          name: ${{ format('ProxMux-{0}', steps.make_release_files.outputs.TAG_NAME) }}
+          tag: ${{ env.TAG }}
+          commit: ${{ github.sha }}
+          name: ProxMux-${{ env.TAG }}
           token: ${{ secrets.GITHUB_TOKEN }}
           artifacts: 'release/*'
 

@@ -2,11 +2,14 @@ name: CI
 
 on:
   pull_request:
+    branches: [main]
   push:
     branches: [main]
 
 jobs:
   test-build:
+    # PRs from forks don't run here; to take a fork's change, push it to a branch in this repo first
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
