@@ -142,7 +142,8 @@ onMounted(async () => {
 
   if (showMonitorTab.value) {
     await loadMonitorData()
-    if (!contextMenuDomain.value && monitorResult.value.length > 0) {
+    // Open on Monitor only when something on this page failed; otherwise stay on Proxy
+    if (!contextMenuDomain.value && monitorResult.value.some((r) => r.error)) {
       currentTab.value = 'monitor'
     }
   }
