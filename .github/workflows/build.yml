@@ -20,7 +20,7 @@ jobs:
       release: ${{ steps.check.outputs.release }}
       tag: ${{ steps.check.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: check
         run: |
           TAG="v$(node -p "require('./src/manifest.json').version")"
@@ -40,10 +40,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -130,7 +130,7 @@ jobs:
 
 
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: proxmux-release
           path: release/
@@ -156,15 +156,15 @@ jobs:
       TAG: ${{ needs.gate.outputs.tag }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Fetch the release files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: proxmux-release
           path: release
