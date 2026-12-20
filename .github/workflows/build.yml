@@ -147,10 +147,10 @@ jobs:
   # Each store has its own environment, and each waits for the maintainer's approval in Actions.
   # Approve the stores this release should go to and reject the rest (e.g. a Firefox-only fix).
   # Each environment holds only its own store's credentials.
-  amo:
+  mozilla:
     needs: [gate, build]
     if: needs.gate.outputs.release == 'true'
-    environment: amo
+    environment: mozilla
     runs-on: ubuntu-latest
     env:
       TAG: ${{ needs.gate.outputs.tag }}
