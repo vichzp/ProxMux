@@ -308,13 +308,17 @@ body {
   max-width: none !important;
 }
 
-/* Phones (Firefox, Edge and Vivaldi for Android open the popup as a full page):
-   fill the screen and keep every row at least 40 px tall for thumbs. */
+/* Phones and tablets. Firefox for Android opens the popup as a full page; Vivaldi (and other
+   Chromium browsers on Android) open a floating popup sized to the page's own size, measured
+   while its viewport is still tiny, so a viewport-relative height collapsed it to the header.
+   Never go below the desktop size, fill the screen when it is bigger, and keep every row at
+   least 40 px tall for thumbs. */
 @media (hover: none) and (pointer: coarse) {
   #app {
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
+    min-width: 360px;
+    height: max(450px, 100vh);
+    height: max(450px, 100dvh);
   }
   .profile-item,
   .quick-item,
