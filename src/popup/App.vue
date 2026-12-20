@@ -142,7 +142,11 @@ onMounted(async () => {
 
   if (showMonitorTab.value) {
     await loadMonitorData()
-    if (!contextMenuDomain.value && monitorResult.value.length > 0) {
+    // Open on Monitor only when a request on this page failed for a network reason (a proxy
+    // may help); ad blockers' ERR_BLOCKED_BY_CLIENT and cancelled loads don't count
+    const IGNORED = /ERR_(BLOCKED_BY_CLIENT|ABORTED|BLOCKED_BY_RESPONSE)|NS_BINDING_ABORTED/
+    const failed = monitorResult.value.some((r) => r.error && !IGNORED.test(r.error))
+    if (!contextMenuDomain.value && failed) {
       currentTab.value = 'monitor'
     }
   }
