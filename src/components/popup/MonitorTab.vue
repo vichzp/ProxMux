@@ -1,5 +1,6 @@
 <template>
   <div class="monitor-container d-flex flex-column h-100">
+    <slot name="top" />
     <!-- Protocol Warning -->
     <div
       v-if="!isProtocolSupported"

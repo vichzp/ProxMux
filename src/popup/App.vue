@@ -18,7 +18,8 @@
 
   <main class="popup-main">
     <HostAccessBanner />
-    <GroupHealth v-if="currentTab === 'proxy'" :config="config" />
+    <!-- Group health lives on the Monitor tab; without that tab (monitoring off, or a non-web page) it stays here -->
+    <GroupHealth v-if="currentTab === 'proxy' && !showMonitorTab" :config="config" />
     <ProxyTab
       v-if="currentTab === 'proxy'"
       :activeProfileId="activeProfileId"
@@ -34,7 +35,11 @@
       :monitorResult="monitorResult"
       :ipTags="config?.ipTags"
       @copy="copyDomain"
-    />
+    >
+      <template #top>
+        <GroupHealth :config="config" class="pt-1" />
+      </template>
+    </MonitorTab>
 
     <QuickTab
       v-if="currentTab === 'quick'"
