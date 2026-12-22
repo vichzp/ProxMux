@@ -212,8 +212,12 @@ try {
   servers.push(late)
   {
     const p = await open('src/popup/index.html')
+    // Group health sits on the Monitor tab, which shows even on a non-web page when groups are health-checked
+    const tabs = await p.$$('.tab-btn')
+    if (tabs[1]) await tabs[1].click()
+    await sleep(500)
     const btn = await p.$('.recheck')
-    check('popup shows group health with Recheck', !!btn)
+    check('popup shows group health with Recheck on the Monitor tab', !!btn)
     if (btn) await btn.click()
     await sleep(3000)
     await p.close()
