@@ -33,20 +33,12 @@
 import { computed } from 'vue'
 import HealthDot from './HealthDot.vue'
 import { useProxyHealth } from '../../composables/useProxyHealth'
+import { healthGroups } from './healthGroups'
 
 const props = defineProps({ config: Object })
 const { active, rechecking, recheck, statusOf, describe } = useProxyHealth()
 
-const groups = computed(() =>
-  Object.values(props.config?.proxyGroups || {})
-    .filter((g) => g.healthCheck !== false)
-    .map((g) => ({
-      id: g.id,
-      name: g.name,
-      members: (g.proxies || []).filter((pid) => props.config?.proxies?.[pid])
-    }))
-    .filter((g) => g.members.length)
-)
+const groups = computed(() => healthGroups(props.config))
 
 const proxyName = (pid) => {
   const p = props.config?.proxies?.[pid]

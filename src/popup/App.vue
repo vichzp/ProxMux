@@ -18,7 +18,6 @@
 
   <main class="popup-main">
     <HostAccessBanner />
-    <GroupHealth v-if="currentTab === 'proxy'" :config="config" />
     <ProxyTab
       v-if="currentTab === 'proxy'"
       :activeProfileId="activeProfileId"
@@ -30,11 +29,16 @@
 
     <MonitorTab
       v-if="currentTab === 'monitor'"
+      :monitoring="!!config?.behavior?.connectionMonitoring"
       :isProtocolSupported="isProtocolSupported"
       :monitorResult="monitorResult"
       :ipTags="config?.ipTags"
       @copy="copyDomain"
-    />
+    >
+      <template #top>
+        <GroupHealth :config="config" class="pt-1" />
+      </template>
+    </MonitorTab>
 
     <QuickTab
       v-if="currentTab === 'quick'"
@@ -61,6 +65,8 @@ import ProxyTab from '../components/popup/ProxyTab.vue'
 import MonitorTab from '../components/popup/MonitorTab.vue'
 import QuickTab from '../components/popup/QuickTab.vue'
 import GroupHealth from '../components/health/GroupHealth.vue'
+import { healthGroups } from '../components/health/healthGroups'
+import { useProxyHealth } from '../composables/useProxyHealth'
 import HostAccessBanner from '../components/health/HostAccessBanner.vue'
 
 const config = ref(null)
@@ -140,7 +146,7 @@ onMounted(async () => {
     currentTabUrl.value = tabs[0].url
   }
 
-  if (showMonitorTab.value) {
+  if (showRequests.value) {
     await loadMonitorData()
     // Open on Monitor only when a request on this page failed for a network reason (a proxy
     // may help); ad blockers' ERR_BLOCKED_BY_CLIENT and cancelled loads don't count
@@ -240,9 +246,13 @@ const openSidePanel = () => openPanel(DOWNLOADS_PANEL)
 
 const isProtocolSupported = computed(() => /^https?:/.test(currentTabUrl.value))
 const showMonitorIcon = computed(() => !!config.value?.behavior?.connectionMonitoring)
-const showMonitorTab = computed(
+// The Monitor tab holds this page's requests (monitoring on, web page) and group health
+const showRequests = computed(
   () => !!config.value?.behavior?.connectionMonitoring && isProtocolSupported.value
 )
+const { active: healthActive } = useProxyHealth()
+const showHealth = computed(() => healthActive.value && healthGroups(config.value).length > 0)
+const showMonitorTab = computed(() => showRequests.value || showHealth.value)
 const loadMonitorData = async () => {
   if (activeTabId.value) {
     const key = `monitor_${activeTabId.value}`
